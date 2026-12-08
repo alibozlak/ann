@@ -34,4 +34,12 @@ public interface Layer extends Function<INDArray, INDArray> {
 
     ActivationFunction getActivationFunction();
     void updateActivationFunction(ActivationFunction newActivationFunction);
+
+    /**
+     * n_i = neuron_count <br>
+     * n_{i-1} = previous_layer_neuron_count <br>
+     * @param layerInputColumnMatrix Should be <b>(n_{i-1} x 1) column matrix</b>
+     * @return <b>(n_i x n_{i-1} dimension matrix)
+     */
+    INDArray dLayerOutputColumnMatrix_dLayerInputColumnMatrix(INDArray layerInputColumnMatrix);
 }

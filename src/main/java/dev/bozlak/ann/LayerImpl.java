@@ -62,6 +62,14 @@ public class LayerImpl implements Layer {
         this.activationFunction = newActivationFunction;
     }
 
+    @Override
+    public INDArray dLayerOutputColumnMatrix_dLayerInputColumnMatrix(INDArray layerInputColumnMatrix) {
+        INDArray zColumnMatrix = AffinTransformer.apply(layerInputColumnMatrix, this);
+
+        zColumnMatrix = this.activationFunction.vectorized_dg_dz_inplace(zColumnMatrix);
+        return zColumnMatrix.mul(this.weightMatrix);    // <--- Broadcasting and Elementwise multiplication.
+    }
+
     private void validateWeightMatrixAndBiasMatrixRowCountEqual(INDArray weightMatrix, INDArray biasMatrix){
         if (weightMatrix.rows() != biasMatrix.rows())
             throw new RuntimeException("Parameter matrices row counts mismath !!");
