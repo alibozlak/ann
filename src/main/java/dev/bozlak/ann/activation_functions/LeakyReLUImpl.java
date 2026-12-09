@@ -50,4 +50,9 @@ public class LeakyReLUImpl implements LeakyReLU {
         this.validateEpsilon(newEpsilon);
         this.epsilon = newEpsilon;
     }
+
+    @Override
+    public ActivationFunction getEnumActivationFunction() {
+        return ActivationFunction.LEAKY_RELU;
+    }
 }

@@ -27,5 +27,10 @@ public class ReLUFunctionImpl implements ReLUFunction {
     public INDArray apply(INDArray zMatrix) {
         return Transforms.max(zMatrix, 0.0, true);
     }
+
+    @Override
+    public ActivationFunction getEnumActivationFunction() {
+        return ActivationFunction.RELU;
+    }
     
 }

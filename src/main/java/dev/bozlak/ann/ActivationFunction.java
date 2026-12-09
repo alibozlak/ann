@@ -8,6 +8,8 @@ public interface ActivationFunction extends Function<INDArray, INDArray> {
 
     String getName();
 
+    dev.bozlak.ann.activation_functions.ActivationFunction getEnumActivationFunction();
+
     /**
      * n_i = layer_neuron_count <br>
      * @param zColumnMatrix Should <b>single sample (n_i x 1)</b> column matrix 

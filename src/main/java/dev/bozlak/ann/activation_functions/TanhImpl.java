@@ -46,4 +46,9 @@ public class TanhImpl implements Tanh {
 
         return tanhOutputSquareMatrix;
     }
+
+    @Override
+    public ActivationFunction getEnumActivationFunction() {
+        return ActivationFunction.TANH;
+    }
 }

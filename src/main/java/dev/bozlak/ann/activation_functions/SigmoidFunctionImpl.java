@@ -40,4 +40,9 @@ public class SigmoidFunctionImpl implements SigmoidFunction {
         
         return oneMinusOutputMatrix;
     }
+
+    @Override
+    public ActivationFunction getEnumActivationFunction() {
+        return ActivationFunction.SIGMOID;
+    }
 }
