@@ -9,7 +9,7 @@ public class SigmoidFunctionImpl implements SigmoidFunction {
 
     private SigmoidFunctionImpl(){}
 
-    public static SigmoidFunction create(){
+    public static SigmoidFunction getInstance(){
         return INSTANCE;
     }
 

@@ -18,7 +18,7 @@ public class BinaryCrossEntropy implements LossFunction, DL_Dz_Derivativable {
 
     @Override
     public float dLoss_dNNPrediction(float nnPrediciton, float realLabel) {
-        float down = (1 - nnPrediciton) / nnPrediciton; 
+        float down = (1 - nnPrediciton) * nnPrediciton; 
         return (nnPrediciton - realLabel) / down;
     }
 
@@ -42,7 +42,7 @@ public class BinaryCrossEntropy implements LossFunction, DL_Dz_Derivativable {
     }
 
     @Override
-    public INDArray dL_dz(INDArray nnPredictionMatrix, INDArray labelMatrix) {
+    public INDArray dLoss_dz(INDArray nnPredictionMatrix, INDArray labelMatrix) {
         return labelMatrix.mul(-1).addi(nnPredictionMatrix);
     }
 

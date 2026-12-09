@@ -9,7 +9,9 @@ public class LayerImpl implements Layer {
     private ActivationFunction activationFunction;
 
     public LayerImpl(INDArray initialWeightMatrix, INDArray initialBiasMatrix, ActivationFunction activationFunction) {
-        this.validateWeightMatrixAndBiasMatrixRowCountEqual(weightMatrix, biasMatrix);
+        this.validateWeightMatrixAndBiasMatrixRowCountEqual(initialWeightMatrix, initialBiasMatrix);
+        this.validateBiasMatrixHasOneColumn(initialBiasMatrix);
+        
         this.weightMatrix = initialWeightMatrix;
         this.biasMatrix = initialBiasMatrix;
         this.activationFunction = activationFunction;
@@ -39,8 +41,7 @@ public class LayerImpl implements Layer {
     public void updateBiasMatrix(INDArray newBiasMatrix) {
         if (this.biasMatrix.rows() != newBiasMatrix.rows())
             throw new RuntimeException("New and previous bias matrix row size mismatch !!");
-        if (newBiasMatrix.columns() != 1)
-            throw new RuntimeException("New bias matrix column size should be 1 !!");
+        this.validateBiasMatrixHasOneColumn(newBiasMatrix);
 
         this.biasMatrix = newBiasMatrix;
 
@@ -77,7 +78,7 @@ public class LayerImpl implements Layer {
     @Override
     public INDArray dLayerOutputColumnMatrix_dW_matrix(INDArray layerInputColumnMatrix) {
         INDArray dLayerOutputMatrixDzColumnMatrix = this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
-        return dLayerOutputMatrixDzColumnMatrix.muli(layerInputColumnMatrix);
+        return dLayerOutputMatrixDzColumnMatrix.mul( layerInputColumnMatrix.transpose() );
     }
 
     @Override
@@ -88,6 +89,11 @@ public class LayerImpl implements Layer {
     private void validateWeightMatrixAndBiasMatrixRowCountEqual(INDArray weightMatrix, INDArray biasMatrix){
         if (weightMatrix.rows() != biasMatrix.rows())
             throw new RuntimeException("Parameter matrices row counts mismath !!");
+    }
+
+    private void validateBiasMatrixHasOneColumn(INDArray biasMatrix) {
+        if (biasMatrix.columns() != 1)
+            throw new RuntimeException("New bias matrix column size should be 1 !!");
     }
 
     public static final class AffinTransformer  {
