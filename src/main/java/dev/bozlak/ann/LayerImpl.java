@@ -63,11 +63,26 @@ public class LayerImpl implements Layer {
     }
 
     @Override
-    public INDArray dLayerOutputColumnMatrix_dLayerInputColumnMatrix(INDArray layerInputColumnMatrix) {
+    public INDArray dLayerOutput_dz_columnMatrix(INDArray layerInputColumnMatrix) {
         INDArray zColumnMatrix = AffinTransformer.apply(layerInputColumnMatrix, this);
+        return this.activationFunction.dg_dz(zColumnMatrix);
+    }
 
-        zColumnMatrix = this.activationFunction.vectorized_dg_dz_inplace(zColumnMatrix);
-        return zColumnMatrix.mul(this.weightMatrix);    // <--- Broadcasting and Elementwise multiplication.
+    @Override
+    public INDArray dLayerOutputColumnMatrix_dLayerInputColumnMatrix(INDArray layerInputColumnMatrix) {
+        INDArray dLayerOutputMatrixDzColumnMatrix = this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
+        return dLayerOutputMatrixDzColumnMatrix.mul(this.weightMatrix);    // <--- Broadcasting and Elementwise multiplication.
+    }
+
+    @Override
+    public INDArray dLayerOutputColumnMatrix_dW_matrix(INDArray layerInputColumnMatrix) {
+        INDArray dLayerOutputMatrixDzColumnMatrix = this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
+        return dLayerOutputMatrixDzColumnMatrix.muli(layerInputColumnMatrix);
+    }
+
+    @Override
+    public INDArray dLayerOutputColumnMatrix_dB_matrix(INDArray layerInputColumnMatrix) {
+        return this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
     }
 
     private void validateWeightMatrixAndBiasMatrixRowCountEqual(INDArray weightMatrix, INDArray biasMatrix){
@@ -80,5 +95,5 @@ public class LayerImpl implements Layer {
         public static INDArray apply(INDArray layerInputMatrix, Layer layer) {
             return layer.getWeightMatrix().mmul(layerInputMatrix).addi( layer.getBiasMatrix() );
         }
-    } 
+    }
 }
