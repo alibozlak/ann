@@ -1,7 +1,6 @@
 package dev.bozlak.ann;
 
 import org.nd4j.linalg.api.ndarray.INDArray;
-import org.nd4j.linalg.factory.Nd4j;
 
 public class ANNImpl implements ANN {
 
@@ -37,6 +36,11 @@ public class ANNImpl implements ANN {
         INDArray[] aColumnMatrices = new INDArray[layerCount];
 
         INDArray iThSampleLabelMatrix;
+
+        INDArray[] DLoss_aOutputMatrices = new INDArray[layerCount];
+
+        INDArray[] new_W_matrices = new INDArray[layerCount];
+        INDArray[] new_B_columnMatrices = new INDArray[layerCount];
         
         for (int iThSampleIndex = 0; iThSampleIndex < m; iThSampleIndex++){
             iThSampleColumnMatrix = featureMatrix.getColumn(iThSampleIndex, true);  // keepDim = true;
@@ -52,32 +56,31 @@ public class ANNImpl implements ANN {
                     aColumnMatrices[layerCount-1], iThSampleLabelMatrix
                 );  // DLoss_aLastMatrix = DLoss_nnPredictionMatrix. (1x1) dim. 
 
+                // DLayer_layerOutputColumnMatrix Matrix Mul : 
+                    DLoss_aOutputMatrices[layerCount-1] = DLoss_aLastMatrix;     
+                    for (int layerIndex = layerCount-2; layerIndex > -1; layerIndex--){
+                        INDArray DLayer_layerInputColumnMatrix 
+                            = this.layers[layerIndex+1].dLayerOutputColumnMatrix_dLayerInputColumnMatrix(aColumnMatrices[layerIndex]);
+
+                        DLoss_aOutputMatrices[layerIndex] = DLoss_aOutputMatrices[layerIndex+1].mmul(DLayer_layerInputColumnMatrix);
+                    }
+                // *******************************************
+                for (int layerIndex = 0; layerIndex < layerCount; layerIndex++){
+                    DLoss_aOutputMatrices[layerIndex] = DLoss_aOutputMatrices[layerIndex].transpose();
+                }
+
                 // Parameters updating : 
                     for (int layerIndex = layerCount-1; layerIndex > -1; layerIndex--){
-        
-                        INDArray DLoss_aLayerOutputMatrix = DLoss_aLastMatrix.mmul( Nd4j.ones(1,1) );
-                        // DLayer_layerOutputColumnMatrix Matrix Mul : 
-                            for (int layerIndexMatMul = layerCount-1; layerIndexMatMul > layerIndex; layerIndexMatMul--){
-                                INDArray DLayer_layerInputColumnMatrix 
-                                    = this.layers[layerIndexMatMul].dLayerOutputColumnMatrix_dLayerInputColumnMatrix(
-                                        aColumnMatrices[layerIndexMatMul-1]
-                                    );
-
-                                DLoss_aLayerOutputMatrix = DLoss_aLayerOutputMatrix.mmul(DLayer_layerInputColumnMatrix);
-                            }
-                        // *******************************************
-                        DLoss_aLayerOutputMatrix = DLoss_aLayerOutputMatrix.transpose();  // DLoss_aLayerOutputMatrix --> RowMatrix
 
                         // DLoss_W_matrix and DLoss_B_matrix :
-                            INDArray DLayerOutputColumnMatrix_W_matrix = this.layers[layerIndex].dLayerOutputColumnMatrix_dW_matrix(
-                                aColumnMatrices[layerIndex-1]
-                            );
-                            INDArray DLoss_W_matrix = DLoss_aLayerOutputMatrix.mul(DLayerOutputColumnMatrix_W_matrix);
+                            INDArray layerInputColumnMatrix = (layerIndex == 0) ? iThSampleColumnMatrix : aColumnMatrices[layerIndex-1];
+                            INDArray DLayerOutputColumnMatrix_W_matrix = this.layers[layerIndex]
+                                .dLayerOutputColumnMatrix_dW_matrix(layerInputColumnMatrix);
+                            INDArray DLoss_W_matrix = DLoss_aOutputMatrices[layerIndex].mul(DLayerOutputColumnMatrix_W_matrix);
 
-                            INDArray DLayerOutputColumnMatrix_B_columnMatrix = this.layers[layerIndex].dLayerOutputColumnMatrix_dB_matrix(
-                                aColumnMatrices[layerIndex-1]
-                            );
-                            INDArray DLoss_B_columnMatrix = DLoss_aLayerOutputMatrix.mul(DLayerOutputColumnMatrix_B_columnMatrix);
+                            INDArray DLayerOutputColumnMatrix_B_columnMatrix = this.layers[layerIndex]
+                                .dLayerOutputColumnMatrix_dB_matrix(layerInputColumnMatrix);
+                            INDArray DLoss_B_columnMatrix = DLoss_aOutputMatrices[layerIndex].mul(DLayerOutputColumnMatrix_B_columnMatrix);
                         // *********************************** 
 
                         // New_W_matrix and New_B_columnMatrix :
@@ -87,29 +90,34 @@ public class ANNImpl implements ANN {
                             DLoss_B_columnMatrix.muli((-1.0)*learningRate).addi(
                                 this.layers[layerIndex].getBiasMatrix()
                             );
+
+                            new_W_matrices[layerIndex] = DLoss_W_matrix;
+                            new_B_columnMatrices[layerIndex] = DLoss_B_columnMatrix;
                         // *************************************
-
-                        // Updating current layer parameters : 
-                            this.layers[layerIndex].updateWeightMatrix(DLoss_W_matrix);
-                            this.layers[layerIndex].updateBiasMatrix(DLoss_B_columnMatrix);
-                        // ***********************************
-
-                        // Updating aColumnMatrices and DLoss_aLastMatrix : 
-                            for (int forwardPropIndex = layerIndex; forwardPropIndex < layerCount-1; forwardPropIndex++){
-                                if (forwardPropIndex != 0) {
-                                    aColumnMatrices[forwardPropIndex] = this.layers[forwardPropIndex]
-                                        .apply(aColumnMatrices[forwardPropIndex-1]);
-                                } else {
-                                    aColumnMatrices[forwardPropIndex] = this.layers[forwardPropIndex]
-                                        .apply(iThSampleColumnMatrix);
-                                }
-                            }
-
-                            DLoss_aLastMatrix = lossFunction.dLoss_dyHat_matrix(
-                                aColumnMatrices[layerCount-1], iThSampleLabelMatrix
-                            );
-                        // ************************************************
                     }
+
+                    // Updating all parameters : 
+                        for (int layerIndex = 0; layerIndex < layerCount; layerIndex++){
+                            this.layers[layerIndex].updateWeightMatrix(
+                                new_W_matrices[layerIndex]
+                            );
+                            this.layers[layerIndex].updateBiasMatrix(
+                                new_B_columnMatrices[layerIndex]
+                            );
+                        }
+                    // *************************
+
+                    // Updating aColumnMatrices : 
+                        for (int forwardPropIndex = 0; forwardPropIndex < layerCount; forwardPropIndex++){
+                            if (forwardPropIndex != 0) {
+                                aColumnMatrices[forwardPropIndex] = this.layers[forwardPropIndex]
+                                    .apply(aColumnMatrices[forwardPropIndex-1]);
+                            } else {
+                                aColumnMatrices[forwardPropIndex] = this.layers[forwardPropIndex]
+                                    .apply(iThSampleColumnMatrix);
+                            }
+                        }
+                    // **************************
                 // *********************
             }
         }
@@ -127,12 +135,12 @@ public class ANNImpl implements ANN {
     }
 
     public final void validateLayers(Layer[] layers) {
-        int layerCount = this.layers.length;
+        int layerCount = layers.length;
         for (int i = 0; i < layerCount - 1; i++) {
             if (layers[i].getWeightMatrix().rows() != layers[i + 1].getWeightMatrix().columns()) {
                 String message = String.format(
                         "Layer_%d weight matrix row size and Layer_%d weight matrix column size mismatch !!",
-                        i + 1, 1 + 2);
+                        i + 1, i + 2);
                 throw new RuntimeException(message);
             }
         }
