@@ -22,7 +22,7 @@ public class ANNImpl implements ANN {
     }
 
     @Override
-    public void train(
+    public void trainWithSampleBySample(
         float learningRate,
         int trainingStepCount,
         INDArray featureMatrix,
@@ -125,6 +125,76 @@ public class ANNImpl implements ANN {
     }
 
     @Override
+    public void trainWithFullDatasetBatch(
+        float learningRate, 
+        int trainingStepCount, 
+        INDArray featureMatrix, 
+        INDArray labelColumnMatrix, 
+        LossFunction lossFunction
+    ) {
+        int m = featureMatrix.columns();
+        int layerCount = this.layers.length;
+
+        INDArray labelRowMatrix = labelColumnMatrix.transpose();   // (m x 1) -> (1 x m)
+
+        INDArray[] aMatrices = new INDArray[layerCount];        
+
+        INDArray[] new_W_matrices = new INDArray[layerCount];
+        INDArray[] new_B_columnMatrices = new INDArray[layerCount];
+
+        float meanLearningRate = learningRate / m;                 // "/ m" : cost = mean of the m losses
+
+        for (int trainStepIndex = 0; trainStepIndex < trainingStepCount; trainStepIndex++){
+
+            // Forward propagation (all samples at once) :
+                aMatrices[0] = this.layers[0].apply(featureMatrix);
+                for (int layerIndex = 1; layerIndex < layerCount; layerIndex++){
+                    aMatrices[layerIndex] = this.layers[layerIndex].apply( aMatrices[layerIndex-1] );
+                }
+            // *******************************************
+
+            // Backward propagation :
+                INDArray DLoss_aMatrix = lossFunction.dLoss_dyHat_matrix(
+                    aMatrices[layerCount-1], labelRowMatrix
+                );  // (n_l x m) = (1 x m)
+
+                for (int layerIndex = layerCount-1; layerIndex > -1; layerIndex--){
+                    INDArray layerInputMatrix = (layerIndex == 0) ? featureMatrix : aMatrices[layerIndex-1];
+
+                    // DLoss_z = DLoss_a  (elementwise multiplication)  Dg(z)   --> (n_i x m)
+                    INDArray DLoss_zMatrix = DLoss_aMatrix.mul(
+                        this.layers[layerIndex].dLayerOutput_dz_columnMatrix(layerInputMatrix)
+                    );
+
+                    // (n_i x m) . (m x n_{i-1}) = (n_i x n_{i-1}) : sum of the m per-sample gradients
+                    INDArray DLoss_W_matrix = DLoss_zMatrix.mmul(layerInputMatrix.transpose());
+                    // sum over the samples (columns) --> (n_i x 1)
+                    INDArray DLoss_B_columnMatrix = DLoss_zMatrix.sum(true, 1);
+
+                    // DLoss_a of the previous layer. Uses the OLD weight matrix : parameters are updated after the loop.
+                    if (layerIndex > 0) {
+                        DLoss_aMatrix = this.layers[layerIndex].getWeightMatrix().transpose().mmul(DLoss_zMatrix);
+                    }
+
+                    // New_W_matrix and New_B_columnMatrix :
+                    new_W_matrices[layerIndex] = this.layers[layerIndex].getWeightMatrix()
+                        .sub( DLoss_W_matrix.muli(meanLearningRate) );
+                    new_B_columnMatrices[layerIndex] = this.layers[layerIndex].getBiasMatrix()
+                        .sub( DLoss_B_columnMatrix.muli(meanLearningRate) );
+                }
+            // **********************
+
+            // Updating all parameters :
+                for (int layerIndex = 0; layerIndex < layerCount; layerIndex++){
+                    this.layers[layerIndex].updateWeightMatrix(new_W_matrices[layerIndex]);
+                    this.layers[layerIndex].updateBiasMatrix(new_B_columnMatrices[layerIndex]);
+                }
+            // *************************
+        }
+
+    }
+
+    @Override
     public Layer[] getLayers() {
         return this.layers;
     }
@@ -154,5 +224,8 @@ public class ANNImpl implements ANN {
             throw new RuntimeException("Output layer should has 1 neuron !!");
         }
     }
+
+
+
 
 }

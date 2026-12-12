@@ -17,7 +17,24 @@ public interface ANN extends Function<INDArray, INDArray> {
      * @param featureMatrix Should be <b>(feature_count x sample_size) dimension matrix</b>
      * @param labelColumnMatrix Should be <b>(sample_size x 1) dimension matrix</b>
      */
-    void train(
+    void trainWithSampleBySample(
+        float learningRate, 
+        int trainingStepCount, 
+        INDArray featureMatrix, 
+        INDArray labelColumnMatrix,
+        LossFunction lossFunction
+    );
+
+    /**
+     * Batch (full-dataset) gradient descent : every step uses <b>all m samples at once</b>
+     * and updates the parameters <b>once</b> with the mean gradient. <br>
+     * 
+     * @param learningRate
+     * @param trainingStepCount
+     * @param featureMatrix Should be <b>(feature_count x sample_size) dimension matrix</b>
+     * @param labelColumnMatrix Should be <b>(sample_size x 1) dimension matrix</b>
+     */
+    void trainWithFullDatasetBatch(
         float learningRate, 
         int trainingStepCount, 
         INDArray featureMatrix, 
