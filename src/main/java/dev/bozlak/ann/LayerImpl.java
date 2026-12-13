@@ -1,0 +1,69 @@
+package dev.bozlak.ann;
+
+import org.nd4j.linalg.api.ndarray.INDArray;
+import org.nd4j.linalg.factory.Nd4j;
+
+public class LayerImpl implements Layer {
+
+    private INDArray weightTensor;
+    private INDArray biasTensor;
+    private ActivationFunction activationFunction;
+
+    public LayerImpl(
+        INDArray initialWeightTensor, 
+        INDArray initialBiasTensor, 
+        ActivationFunction activationFunction
+    ) {
+        this.updateWeightTensor(initialWeightTensor);
+        this.updateBiasTensor(initialBiasTensor);
+        this.updateActivationFunction(activationFunction);
+    }
+
+    /**
+     * <b>m = sample_size </b><br>
+     * <b>n_i = this_layer_neuron_count </b><br>
+     * <b>n_{i-1} = previous_layer_neuron_count </b><br>
+     * 
+     * @param aInputTensor <b>(m x n_{i-1} x 1) dim tensor.</b>
+     * @return <b>(m x n_i x 1) dim tensor.</b>
+     */
+    @Override
+    public INDArray apply(INDArray aInputTensor) {
+        INDArray zTensor = Nd4j.matmul(this.weightTensor, aInputTensor).addi(this.biasTensor);
+        return this.activationFunction.apply(zTensor);
+    }
+
+    @Override
+    public INDArray getWeightTensor() {
+        return this.weightTensor;
+    }
+
+    @Override
+    public INDArray getBiasTensor() {
+        return this.biasTensor;
+    }
+
+    @Override
+    public void updateWeightTensor(INDArray newWeightTensor) {
+        // ToDO : Validations ..
+
+        this.weightTensor = newWeightTensor;
+    }
+
+    @Override
+    public void updateBiasTensor(INDArray newBiasTensor) {
+        // ToDo : Validations ..
+
+        this.biasTensor = newBiasTensor;
+    }
+
+    @Override
+    public ActivationFunction getActivationFunction() {
+        return this.activationFunction;
+    }
+
+    @Override
+    public void updateActivationFunction(ActivationFunction newActivationFunction) {
+        this.activationFunction = newActivationFunction;
+    }
+}

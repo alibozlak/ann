@@ -35,35 +35,35 @@ public interface Layer extends Function<INDArray, INDArray> {
     ActivationFunction getActivationFunction();
     void updateActivationFunction(ActivationFunction newActivationFunction);
 
-    /**
-     * n_i = neuron_count <br>
-     * n_{i-1} = previous_layer_neuron_count <br>
-     * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
-     * @return <b>(m x n_i x 1 dim tensor)
-     */
-    INDArray dLayerOutput_dz(INDArray layerInputTensor);
+    // /**
+    //  * n_i = neuron_count <br>
+    //  * n_{i-1} = previous_layer_neuron_count <br>
+    //  * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
+    //  * @return <b>(m x n_i x 1 dim tensor)
+    //  */
+    // INDArray dg_dz(INDArray layerInputTensor);
 
-    /**
-     * n_i = neuron_count <br>
-     * n_{i-1} = previous_layer_neuron_count <br>
-     * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
-     * @return <b>(m x n_i x n_{i-1} dimension tensor)
-     */
-    INDArray dLayerOutput_dLayerInput(INDArray layerInputColumnMatrix);
+    // /**
+    //  * n_i = neuron_count <br>
+    //  * n_{i-1} = previous_layer_neuron_count <br>
+    //  * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
+    //  * @return <b>(m x n_i x n_{i-1} dimension tensor)
+    //  */
+    // INDArray dg_dLayerInput(INDArray layerInputColumnMatrix);
 
-    /**
-     * n_i = neuron_count <br>
-     * n_{i-1} = previous_layer_neuron_count <br>
-     * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) dim tensor</b>
-     * @return <b>(1 x n_i x n_{i-1} dimension tensor)
-     */
-    INDArray dLayerOutput_dW(INDArray layerInputTensor);
+    // /**
+    //  * n_i = neuron_count <br>
+    //  * n_{i-1} = previous_layer_neuron_count <br>
+    //  * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) dim tensor</b>
+    //  * @return <b>(1 x n_i x n_{i-1} dimension tensor)
+    //  */
+    // INDArray dg_dW(INDArray layerInputTensor);
 
-    /**
-     * n_i = neuron_count <br>
-     * n_{i-1} = previous_layer_neuron_count <br>
-     * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
-     * @return <b>(1 x n_i x 1 tensor)
-     */
-    INDArray dLayerOutput_dB(INDArray layerInputTensor);
+    // /**
+    //  * n_i = neuron_count <br>
+    //  * n_{i-1} = previous_layer_neuron_count <br>
+    //  * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
+    //  * @return <b>(1 x n_i x 1 tensor)
+    //  */
+    // INDArray dg_dB(INDArray layerInputTensor);
 }

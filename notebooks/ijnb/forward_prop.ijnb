@@ -1,0 +1,137 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 5,
+  "metadata": {
+    "language_info": {
+      "name": "java"
+    }
+  },
+  "cells": [
+    {
+      "id": "4809cd2e-995b-4884-91b8-34a27a2cfa67",
+      "cell_type": "code",
+      "source": "import static java.lang.System.out;\r\n\r\nimport org.nd4j.linalg.api.ndarray.INDArray;\r\nimport org.nd4j.linalg.factory.Nd4j;\r\n\r\nimport dev.bozlak.ann.*;\r\nimport dev.bozlak.ann.activation_functions.*;",
+      "metadata": {
+        "language": "java",
+        "id": "4809cd2e-995b-4884-91b8-34a27a2cfa67",
+        "executionSummary": {
+          "executionOrder": 1,
+          "success": true
+        }
+      },
+      "execution_count": 1,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 1
+        }
+      ]
+    },
+    {
+      "id": "47532099-1089-405f-984d-4185a3e75d8c",
+      "cell_type": "code",
+      "source": "float[][][] _initWeightTensor = \r\n{{\r\n    { 0.0f, -1.1f, 8.4f, -2.4f  },\r\n    { 4.0f, -8.0f, 0.0f, -0.02f }\r\n}}; \r\nfloat[][][] _initBiasTensor = \r\n{{\r\n    {  4.8f },\r\n    { -2.1f }\r\n}};\r\nINDArray initialWeightTensor = Nd4j.create(_initWeightTensor);\r\nINDArray initialBiasTensor = Nd4j.create(_initBiasTensor);\r\n\r\nLayer layer = new LayerImpl(\r\n    initialWeightTensor, \r\n    initialBiasTensor, \r\n    ReLUFunctionImpl.getInstance()\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "47532099-1089-405f-984d-4185a3e75d8c",
+        "executionSummary": {
+          "executionOrder": 3,
+          "success": true
+        }
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 3
+        }
+      ]
+    },
+    {
+      "id": "f1029d09-623c-4140-a7a0-78453311b36a",
+      "cell_type": "code",
+      "source": "out.printf(\"Layer weightTensor = \\n%s\\nbiasTensor = \\n%s\\n\\n\",\r\n    layer.getWeightTensor(),\r\n    layer.getBiasTensor()\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "f1029d09-623c-4140-a7a0-78453311b36a",
+        "executionSummary": {
+          "executionOrder": 6,
+          "success": true
+        }
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "Layer weightTensor = \n[[[         0,   -1.1000,    8.4000,   -2.4000], \n  [    4.0000,   -8.0000,         0,   -0.0200]]]\nbiasTensor = \n[[[4.8000], \n  [-2.1000]]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 6
+        }
+      ]
+    },
+    {
+      "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
+      "cell_type": "code",
+      "source": "float[][][] _sampleTensor = \r\n{{\r\n    { 4.0f },\r\n    { 0.2f },\r\n    { 2.0f },\r\n    { 0.0f }\r\n}};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\nout.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n    sampleTensor\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
+        "executionSummary": {
+          "executionOrder": 7,
+          "success": true
+        }
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 7
+        }
+      ]
+    },
+    {
+      "id": "514501f8-1e8d-48ca-8dac-5025802968af",
+      "cell_type": "code",
+      "source": "INDArray layerOutputTensor = layer.apply(sampleTensor);\r\nout.printf(\"layerOutputTensor = \\n%s\\n\\n\",\r\n    layerOutputTensor\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "514501f8-1e8d-48ca-8dac-5025802968af",
+        "executionSummary": {
+          "executionOrder": 8,
+          "success": true
+        }
+      },
+      "execution_count": 8,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "layerOutputTensor = \n[[[21.3800], \n  [12.3000]]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 8
+        }
+      ]
+    },
+    {
+      "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
+      "cell_type": "code",
+      "source": "",
+      "metadata": {
+        "language": "java"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
