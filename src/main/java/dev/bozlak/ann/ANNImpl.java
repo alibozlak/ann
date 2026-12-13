@@ -25,19 +25,18 @@ public class ANNImpl implements ANN {
     /**    
      * <b>m = dataset_sample_size</b><br>
      * <b>n_0 = feature_count</b>
-     * @param datasetFeatureTensor <b>(m x n_0 x 1) dim tensor</b>
+     * @param datasetFeatureMatrix2dTensor <b>(n_0 x m) dim matrix (2D tensor)</b>
      * @return <b>(m x n_last x 1) dim tensor. (For example, For sigmoid, ReLU, Linear -> n_last = 1. (m x 1 x 1) dim tensor)</b>
      */
     @Override
-    public INDArray apply(INDArray datasetFeatureTensor) {
-        long m = datasetFeatureTensor.size(0);
-        long n0 = datasetFeatureTensor.size(1);
-        INDArray predictionMatrix2dTensor = datasetFeatureTensor.reshape(m, n0).transpose();
+    public INDArray apply(INDArray datasetFeatureMatrix2dTensor) {
+        INDArray predictionMatrix2dTensor = datasetFeatureMatrix2dTensor.dup();
 
         for (int i = 0; i < this.layerCount; i++)
             predictionMatrix2dTensor = this.layers[i].applyWith2DTensor(predictionMatrix2dTensor);
 
         long nLast = predictionMatrix2dTensor.size(0);
+        long m = predictionMatrix2dTensor.size(1);
         return predictionMatrix2dTensor.transpose().dup('c').reshape(m, nLast, 1);
     }
 }

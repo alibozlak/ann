@@ -80,34 +80,10 @@
     {
       "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
       "cell_type": "code",
-      "source": "float[][][] _sampleTensor = {\r\n    { {4.0f}, {0.2f}, {2.0f}, {0.0f} },\r\n    { {0.0f}, {1.0f}, {0.0f}, {0.0f} }\r\n};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\nout.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n    sampleTensor\r\n);",
+      "source": "float[][] _datasetFeatureMatrix2dTensor = {\r\n    { 4.0f, 0.0f },\r\n    { 0.2f, 1.0f },\r\n    { 2.0f, 0.0f },\r\n    { 0.0f, 0.0f },\r\n};\r\nINDArray datasetFeatureMatrix2dTensor = Nd4j.create(_datasetFeatureMatrix2dTensor);\r\nout.printf(\"sampleMatrix_n0_by_m = \\n%s\\n\\n\", \r\n    datasetFeatureMatrix2dTensor\r\n);\r\n\r\n// float[][][] _sampleTensor = {\r\n//     { {4.0f}, {0.2f}, {2.0f}, {0.0f} },\r\n//     { {0.0f}, {1.0f}, {0.0f}, {0.0f} }\r\n// };\r\n// INDArray sampleTensor = Nd4j.create(_sampleTensor);\r\n// out.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n//     sampleTensor\r\n// );",
       "metadata": {
         "language": "java",
         "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
-        "executionSummary": {
-          "executionOrder": 4,
-          "success": true
-        }
-      },
-      "execution_count": 4,
-      "outputs": [
-        {
-          "output_type": "execute_result",
-          "data": {
-            "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]], \n\n [[0], \n  [1.0000], \n  [0], \n  [0]]]\n\n"
-          },
-          "metadata": {},
-          "execution_count": 4
-        }
-      ]
-    },
-    {
-      "id": "514501f8-1e8d-48ca-8dac-5025802968af",
-      "cell_type": "code",
-      "source": "long m = sampleTensor.size(0);\r\nlong n0 = sampleTensor.size(1);\r\n\r\n// (m x n_0 x 1) -> (m x n_0) -> (n_0 x m)\r\nINDArray datasetFeatureMatrix2dTensor = sampleTensor.reshape(m, n0).transpose();\r\n\r\nINDArray layerOutputMatrix = layer.applyWith2DTensor(datasetFeatureMatrix2dTensor);\r\nout.printf(\"layerOutputMatrix = \\n%s\\n\\n\",\r\n    layerOutputMatrix\r\n);",
-      "metadata": {
-        "language": "java",
-        "id": "514501f8-1e8d-48ca-8dac-5025802968af",
         "executionSummary": {
           "executionOrder": 5,
           "success": true
@@ -118,10 +94,34 @@
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "layerOutputMatrix = \n[[   21.3800,    3.7000], \n [   12.3000,         0]]\n\n"
+            "text/plain": "sampleMatrix_n0_by_m = \n[[    4.0000,         0], \n [    0.2000,    1.0000], \n [    2.0000,         0], \n [         0,         0]]\n\n"
           },
           "metadata": {},
           "execution_count": 5
+        }
+      ]
+    },
+    {
+      "id": "514501f8-1e8d-48ca-8dac-5025802968af",
+      "cell_type": "code",
+      "source": "INDArray layerOutputMatrix = layer.applyWith2DTensor(datasetFeatureMatrix2dTensor);\r\nout.printf(\"layerOutputMatrix = \\n%s\\n\\n\",\r\n    layerOutputMatrix\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "514501f8-1e8d-48ca-8dac-5025802968af",
+        "executionSummary": {
+          "executionOrder": 6,
+          "success": true
+        }
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "layerOutputMatrix = \n[[   21.3800,    3.7000], \n [   12.3000,         0]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 6
         }
       ]
     },
@@ -132,28 +132,6 @@
       "metadata": {
         "language": "java",
         "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
-        "executionSummary": {
-          "executionOrder": 6,
-          "success": true
-        }
-      },
-      "execution_count": 6,
-      "outputs": [
-        {
-          "output_type": "execute_result",
-          "data": {},
-          "metadata": {},
-          "execution_count": 6
-        }
-      ]
-    },
-    {
-      "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
-      "cell_type": "code",
-      "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
-      "metadata": {
-        "language": "java",
-        "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
         "executionSummary": {
           "executionOrder": 7,
           "success": true
@@ -170,12 +148,12 @@
       ]
     },
     {
-      "id": "020ead1f-d594-4760-af58-5fb7317e385f",
+      "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
       "cell_type": "code",
-      "source": "INDArray nnSamplePredictionTensor = nn.apply(sampleTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
+      "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
       "metadata": {
         "language": "java",
-        "id": "020ead1f-d594-4760-af58-5fb7317e385f",
+        "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
         "executionSummary": {
           "executionOrder": 8,
           "success": true
@@ -185,11 +163,33 @@
       "outputs": [
         {
           "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 8
+        }
+      ]
+    },
+    {
+      "id": "020ead1f-d594-4760-af58-5fb7317e385f",
+      "cell_type": "code",
+      "source": "INDArray nnSamplePredictionTensor = nn.apply(datasetFeatureMatrix2dTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "020ead1f-d594-4760-af58-5fb7317e385f",
+        "executionSummary": {
+          "executionOrder": 10,
+          "success": true
+        }
+      },
+      "execution_count": 10,
+      "outputs": [
+        {
+          "output_type": "execute_result",
           "data": {
             "text/plain": "nnPredicitonTensorForSample = \n[[[0.5444]], \n\n [[0.7047]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 8
+          "execution_count": 10
         }
       ]
     },
