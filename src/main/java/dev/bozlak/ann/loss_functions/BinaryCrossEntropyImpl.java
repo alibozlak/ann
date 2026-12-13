@@ -1,0 +1,37 @@
+package dev.bozlak.ann.loss_functions;
+
+import org.nd4j.linalg.api.ndarray.INDArray;
+import org.nd4j.linalg.ops.transforms.Transforms;
+
+public class BinaryCrossEntropyImpl implements BinaryCrossEntropy {
+
+    private static BinaryCrossEntropy binaryCrossEntropy;
+
+    private BinaryCrossEntropyImpl(){}
+
+    public static final BinaryCrossEntropy getInstance(){
+        if (binaryCrossEntropy == null)
+            binaryCrossEntropy = new BinaryCrossEntropyImpl();
+        return binaryCrossEntropy;
+    }
+
+    @Override
+    public INDArray calculteLoss(INDArray nnPredicitonTensor, INDArray labelTensor) {
+        INDArray oneMinusPredictionTensor = nnPredicitonTensor.mul(-1).addi(1);
+        INDArray new_nnPredictionTensor = Transforms.log(nnPredicitonTensor, true);     // <---- ln(0) ?
+        Transforms.log(oneMinusPredictionTensor, false);                                // <---- ln(0) ?
+
+        new_nnPredictionTensor.muli(labelTensor);
+        INDArray oneMinusLabelTensor = labelTensor.mul(-1).addi(1);     
+        oneMinusPredictionTensor.muli(oneMinusLabelTensor);
+        
+        oneMinusPredictionTensor.addi(new_nnPredictionTensor);
+        return oneMinusPredictionTensor.muli(-1);
+    }
+
+    @Override
+    public INDArray dLoss_dz(INDArray nnPredictionTensor, INDArray labelTensor) {
+        // FixMe 
+        return null;
+    }
+}

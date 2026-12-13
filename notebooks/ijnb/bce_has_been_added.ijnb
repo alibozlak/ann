@@ -1,0 +1,127 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 5,
+  "metadata": {
+    "language_info": {
+      "name": "java"
+    }
+  },
+  "cells": [
+    {
+      "id": "0ab548a4-2f93-45f9-93f5-1746e30abd72",
+      "cell_type": "markdown",
+      "source": "### Binary Cross Entropy Loss Func has been added",
+      "metadata": {
+        "language": "markdown",
+        "id": "0ab548a4-2f93-45f9-93f5-1746e30abd72"
+      }
+    },
+    {
+      "id": "9f77b5e7-fa5a-4aa3-8bbc-ad1abc3843fe",
+      "cell_type": "code",
+      "source": "import static java.lang.System.out;\r\n\r\nimport org.nd4j.linalg.api.ndarray.INDArray;\r\nimport org.nd4j.linalg.factory.Nd4j;\r\n\r\nimport dev.bozlak.ann.*;\r\nimport dev.bozlak.ann.activation_functions.*;\r\nimport dev.bozlak.ann.loss_functions.*;",
+      "metadata": {
+        "language": "java",
+        "executionSummary": {
+          "executionOrder": 1,
+          "success": true
+        }
+      },
+      "execution_count": 1,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 1
+        }
+      ]
+    },
+    {
+      "id": "4f3dff79-8ac1-486c-9ccd-fd444105df9d",
+      "cell_type": "markdown",
+      "source": "Before : ",
+      "metadata": {
+        "language": "markdown",
+        "id": "4f3dff79-8ac1-486c-9ccd-fd444105df9d"
+      }
+    },
+    {
+      "id": "44d5c217-0dd0-4e70-a005-25223c2bbfcf",
+      "cell_type": "code",
+      "source": "float[][][] _initWeightTensor = \r\n{{\r\n    { 0.0f, -0.1f, 0.4f, -0.4f  },\r\n    { 0.02f, -0.0f, 0.0f, -0.02f }\r\n}}; \r\nfloat[][][] _initBiasTensor = \r\n{{\r\n    {  0.8f },\r\n    { -0.12f }\r\n}};\r\nINDArray initialWeightTensor = Nd4j.create(_initWeightTensor);\r\nINDArray initialBiasTensor = Nd4j.create(_initBiasTensor);\r\n\r\nLayer hiddenLAyer = new LayerImpl(\r\n    initialWeightTensor, \r\n    initialBiasTensor, \r\n    ReLUFunctionImpl.getInstance()\r\n);\r\n\r\nfloat[][][] _sampleTensor = \r\n{{\r\n    { 0.02f },\r\n    { 0.2f },\r\n    { 0.003f },\r\n    { 0.0f }\r\n}};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\n\r\nLayer outputLayer = new LayerImpl(\r\n    Nd4j.ones(1, 1, 2),\r\n    Nd4j.zeros(1, 1, 1),\r\n    SigmoidFunctionImpl.getInstance()\r\n);\r\n\r\nLayer[] layers = { hiddenLAyer, outputLayer };\r\nANN nn = new ANNImpl(layers);\r\n\r\nINDArray nnSamplePredictionTensor = nn.apply(sampleTensor);",
+      "metadata": {
+        "language": "java",
+        "executionSummary": {
+          "executionOrder": 17,
+          "success": true
+        }
+      },
+      "execution_count": 17,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 17
+        }
+      ]
+    },
+    {
+      "id": "838f7149-71f9-4ce8-9f50-917f3a0c0e2e",
+      "cell_type": "code",
+      "source": "out.printf(\"nn_prediction_tensor = \\n%s \\n\\n\", nnSamplePredictionTensor);\r\n\r\nINDArray hiddenLayerOutputTensor = nn.getLayers()[0].apply(sampleTensor);\r\nout.printf(\"hidden_layer_output_tensor = \\n%s\\n\\n\", \r\n    hiddenLayerOutputTensor\r\n);",
+      "metadata": {
+        "language": "java",
+        "executionSummary": {
+          "executionOrder": 18,
+          "success": true
+        }
+      },
+      "execution_count": 18,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "nn_prediction_tensor = \n[[[0.6859]]] \n\nhidden_layer_output_tensor = \n[[[0.7812], \n  [0]]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 18
+        }
+      ]
+    },
+    {
+      "id": "23f3efe4-6932-42b0-9526-188d2600dbf5",
+      "cell_type": "code",
+      "source": "LossFunction bce = BinaryCrossEntropyImpl.getInstance();\r\nINDArray labelTensor = Nd4j.ones(1,1,1);\r\n\r\nINDArray lossTensor = bce.calculteLoss(nnSamplePredictionTensor, labelTensor);\r\nout.printf(\"lossTensor = \\n%s\\n\\n\",\r\n    lossTensor\r\n);",
+      "metadata": {
+        "language": "java",
+        "executionSummary": {
+          "executionOrder": 19,
+          "success": true
+        }
+      },
+      "execution_count": 19,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "lossTensor = \n[[[0.3770]]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 19
+        }
+      ]
+    },
+    {
+      "id": "bd9e9df4-bbd5-430c-a76e-c4370a67d343",
+      "cell_type": "code",
+      "source": "",
+      "metadata": {
+        "language": "java"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
