@@ -4,8 +4,8 @@ import org.nd4j.linalg.api.ndarray.INDArray;
 
 public class ANNImpl implements ANN {
 
-    private Layer[] layers;
-    private int layerCount;
+    private final Layer[] layers;
+    private final int layerCount;
 
     public ANNImpl(Layer... layers){
         this.layers = layers;
@@ -30,7 +30,9 @@ public class ANNImpl implements ANN {
      */
     @Override
     public INDArray apply(INDArray datasetFeatureTensor) {
-        //FixMe !!
-        return null;
+        INDArray predictionTensor = this.layers[0].apply(datasetFeatureTensor);
+        for (int i = 1; i < this.layerCount; i++)
+            predictionTensor = this.layers[i].apply(predictionTensor);
+        return predictionTensor;
     }
 }

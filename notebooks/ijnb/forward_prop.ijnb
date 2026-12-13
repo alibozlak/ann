@@ -15,17 +15,17 @@
         "language": "java",
         "id": "4809cd2e-995b-4884-91b8-34a27a2cfa67",
         "executionSummary": {
-          "executionOrder": 1,
+          "executionOrder": 8,
           "success": true
         }
       },
-      "execution_count": 1,
+      "execution_count": 8,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {},
           "metadata": {},
-          "execution_count": 1
+          "execution_count": 8
         }
       ]
     },
@@ -37,17 +37,17 @@
         "language": "java",
         "id": "47532099-1089-405f-984d-4185a3e75d8c",
         "executionSummary": {
-          "executionOrder": 3,
+          "executionOrder": 9,
           "success": true
         }
       },
-      "execution_count": 3,
+      "execution_count": 9,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {},
           "metadata": {},
-          "execution_count": 3
+          "execution_count": 9
         }
       ]
     },
@@ -59,11 +59,11 @@
         "language": "java",
         "id": "f1029d09-623c-4140-a7a0-78453311b36a",
         "executionSummary": {
-          "executionOrder": 6,
+          "executionOrder": 10,
           "success": true
         }
       },
-      "execution_count": 6,
+      "execution_count": 10,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -71,7 +71,7 @@
             "text/plain": "Layer weightTensor = \n[[[         0,   -1.1000,    8.4000,   -2.4000], \n  [    4.0000,   -8.0000,         0,   -0.0200]]]\nbiasTensor = \n[[[4.8000], \n  [-2.1000]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 6
+          "execution_count": 10
         }
       ]
     },
@@ -83,11 +83,11 @@
         "language": "java",
         "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
         "executionSummary": {
-          "executionOrder": 7,
+          "executionOrder": 11,
           "success": true
         }
       },
-      "execution_count": 7,
+      "execution_count": 11,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -95,7 +95,7 @@
             "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 7
+          "execution_count": 11
         }
       ]
     },
@@ -107,11 +107,11 @@
         "language": "java",
         "id": "514501f8-1e8d-48ca-8dac-5025802968af",
         "executionSummary": {
-          "executionOrder": 8,
+          "executionOrder": 12,
           "success": true
         }
       },
-      "execution_count": 8,
+      "execution_count": 12,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -119,12 +119,78 @@
             "text/plain": "layerOutputTensor = \n[[[21.3800], \n  [12.3000]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 8
+          "execution_count": 12
         }
       ]
     },
     {
       "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
+      "cell_type": "code",
+      "source": "Layer outputLayer = new LayerImpl(\r\n    Nd4j.zeros(1, 1, 2),\r\n    Nd4j.zeros(1, 1, 1),\r\n    SigmoidFunctionImpl.getInstance()\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
+        "executionSummary": {
+          "executionOrder": 17,
+          "success": true
+        }
+      },
+      "execution_count": 17,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 17
+        }
+      ]
+    },
+    {
+      "id": "5b107d3c-1323-4c1d-980d-f408723374ca",
+      "cell_type": "code",
+      "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
+      "metadata": {
+        "language": "java",
+        "executionSummary": {
+          "executionOrder": 18,
+          "success": true
+        }
+      },
+      "execution_count": 18,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 18
+        }
+      ]
+    },
+    {
+      "id": "351a1a58-3c95-4915-8ebb-4f4143265d5f",
+      "cell_type": "code",
+      "source": "INDArray nnSamplePredictionTensor = nn.apply(sampleTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
+      "metadata": {
+        "language": "java",
+        "executionSummary": {
+          "executionOrder": 20,
+          "success": true
+        }
+      },
+      "execution_count": 20,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "nnPredicitonTensorForSample = \n[[[0.5000]]]\n\n"
+          },
+          "metadata": {},
+          "execution_count": 20
+        }
+      ]
+    },
+    {
+      "id": "efa87e34-8acb-45c1-8d18-20f3308e8b0b",
       "cell_type": "code",
       "source": "",
       "metadata": {
