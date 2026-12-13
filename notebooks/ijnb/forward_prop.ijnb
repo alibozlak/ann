@@ -15,17 +15,17 @@
         "language": "java",
         "id": "4809cd2e-995b-4884-91b8-34a27a2cfa67",
         "executionSummary": {
-          "executionOrder": 8,
+          "executionOrder": 1,
           "success": true
         }
       },
-      "execution_count": 8,
+      "execution_count": 1,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {},
           "metadata": {},
-          "execution_count": 8
+          "execution_count": 1
         }
       ]
     },
@@ -37,17 +37,19 @@
         "language": "java",
         "id": "47532099-1089-405f-984d-4185a3e75d8c",
         "executionSummary": {
-          "executionOrder": 9,
-          "success": true
+          "executionOrder": 2,
+          "success": false
         }
       },
-      "execution_count": 9,
+      "execution_count": 2,
       "outputs": [
         {
           "output_type": "execute_result",
-          "data": {},
+          "data": {
+            "text/plain": "[main] INFO org.nd4j.linalg.factory.Nd4jBackend - Loaded [CpuBackend] backend\r\n[main] INFO org.nd4j.nativeblas.NativeOpsHolder - Number of threads used for linear algebra: 12\r\n[main] INFO org.nd4j.linalg.cpu.nativecpu.CpuNDArrayFactory - Binary level AVX/AVX2 optimization level AVX/AVX2\r\n[main] INFO org.nd4j.nativeblas.Nd4jBlas - Number of threads used for OpenMP BLAS: 12\r\n[main] INFO org.nd4j.linalg.api.ops.executioner.DefaultOpExecutioner - Backend used: [CPU]; OS: [Windows 11]\r\n[main] INFO org.nd4j.linalg.api.ops.executioner.DefaultOpExecutioner - Cores: [16]; Memory: [3,9GB];\r\n[main] INFO org.nd4j.linalg.api.ops.executioner.DefaultOpExecutioner - Blas vendor: [OPENBLAS]\r\n[main] INFO org.nd4j.linalg.cpu.nativecpu.CpuBackend - Backend build information:\n GCC: \"12.1.0\"\nSTD version: 201103L\nDEFAULT_ENGINE: samediff::ENGINE_CPU\nHAVE_FLATBUFFERS\nHAVE_OPENBLAS\r\n"
+          },
           "metadata": {},
-          "execution_count": 9
+          "execution_count": 2
         }
       ]
     },
@@ -59,11 +61,11 @@
         "language": "java",
         "id": "f1029d09-623c-4140-a7a0-78453311b36a",
         "executionSummary": {
-          "executionOrder": 10,
+          "executionOrder": 3,
           "success": true
         }
       },
-      "execution_count": 10,
+      "execution_count": 3,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -71,55 +73,55 @@
             "text/plain": "Layer weightTensor = \n[[[         0,   -1.1000,    8.4000,   -2.4000], \n  [    4.0000,   -8.0000,         0,   -0.0200]]]\nbiasTensor = \n[[[4.8000], \n  [-2.1000]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 10
+          "execution_count": 3
         }
       ]
     },
     {
       "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
       "cell_type": "code",
-      "source": "float[][][] _sampleTensor = \r\n{{\r\n    { 4.0f },\r\n    { 0.2f },\r\n    { 2.0f },\r\n    { 0.0f }\r\n}};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\nout.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n    sampleTensor\r\n);",
+      "source": "float[][][] _sampleTensor = \r\n{{\r\n    { 4.0f },\r\n    { 0.2f },\r\n    { 2.0f },\r\n    { 0.0f }\r\n},\r\n{\r\n    { 4.0f },\r\n    { 0.2f },\r\n    { 2.0f },\r\n    { 0.0f }\r\n}\r\n};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\nout.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n    sampleTensor\r\n);",
       "metadata": {
         "language": "java",
         "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
         "executionSummary": {
-          "executionOrder": 11,
+          "executionOrder": 4,
           "success": true
         }
       },
-      "execution_count": 11,
+      "execution_count": 4,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]]]\n\n"
+            "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]], \n\n [[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 11
+          "execution_count": 4
         }
       ]
     },
     {
       "id": "514501f8-1e8d-48ca-8dac-5025802968af",
       "cell_type": "code",
-      "source": "INDArray layerOutputTensor = layer.apply(sampleTensor);\r\nout.printf(\"layerOutputTensor = \\n%s\\n\\n\",\r\n    layerOutputTensor\r\n);",
+      "source": "INDArray layerOutputTensor = layer.apply(sampleTensor);\r\nout.printf(\"layerOutputTensor = \\n%s\\n\\n\",\r\n    layerOutputTensor\r\n);\r\n// *********************** m > 1 : MatMul error. 3D ndarray's matmul has not broadcasting ..!! ****************************",
       "metadata": {
         "language": "java",
         "id": "514501f8-1e8d-48ca-8dac-5025802968af",
         "executionSummary": {
-          "executionOrder": 12,
-          "success": true
+          "executionOrder": 6,
+          "success": false
         }
       },
-      "execution_count": 12,
+      "execution_count": 6,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "layerOutputTensor = \n[[[21.3800], \n  [12.3000]]]\n\n"
+            "text/plain": "Op name matmul - no output arrays were provided and calculateOutputShape failed to execute\norg.nd4j.linalg.exception.ND4JIllegalStateException: Op name matmul - no output arrays were provided and calculateOutputShape failed to execute\r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.exec(NativeOpExecutioner.java:1513)\r\n\tat org.nd4j.linalg.factory.Nd4j.exec(Nd4j.java:6545)\r\n\tat org.nd4j.linalg.factory.Nd4j.matmul(Nd4j.java:880)\r\n\tat org.nd4j.linalg.factory.Nd4j.matmul(Nd4j.java:898)\r\n\tat dev.bozlak.ann.LayerImpl.apply(LayerImpl.java:32)\r\n\tat dev.bozlak.ann.LayerImpl.apply(LayerImpl.java:1)\r\n\tat .(#18:1)\r\nCaused by: java.lang.RuntimeException: Op matmul with name f41306de-8770-4c3e-8e34-fd70e1555f7f failed to execute. Here is the error from c++: \r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.calculateOutputShape(NativeOpExecutioner.java:1674)\r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.calculateOutputShape(NativeOpExecutioner.java:1580)\r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.exec(NativeOpExecutioner.java:1502)\r\n\t... 6 more\r\n\nlayerOutputTensor = \nnull\n\n[main] ERROR org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner - Failed to calculate output shapes for op matmul. Attempted to execute with 2 inputs, 0 outputs, 2 targs, 0 iargs, 0 bargs and 0 dargs. Inputs: [(FLOAT,[1,2,4],c), (FLOAT,[2,4,1],c)] - Please see above message (printed out from c++) for a possible cause of error.\r\n"
           },
           "metadata": {},
-          "execution_count": 12
+          "execution_count": 6
         }
       ]
     },
@@ -146,7 +148,7 @@
       ]
     },
     {
-      "id": "08f885a9-0ff5-4041-bcad-c7b277985823",
+      "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
       "cell_type": "code",
       "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
       "metadata": {
@@ -167,7 +169,7 @@
       ]
     },
     {
-      "id": "7f862551-a0fd-498c-9b76-b75e4b3405cd",
+      "id": "020ead1f-d594-4760-af58-5fb7317e385f",
       "cell_type": "code",
       "source": "INDArray nnSamplePredictionTensor = nn.apply(sampleTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
       "metadata": {
@@ -190,7 +192,7 @@
       ]
     },
     {
-      "id": "ccfbde15-a482-492c-af1e-5a42e9845d4c",
+      "id": "8d73c95c-4781-44c5-8c4a-c736213abd67",
       "cell_type": "code",
       "source": "",
       "metadata": {

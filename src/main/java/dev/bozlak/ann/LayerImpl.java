@@ -24,8 +24,8 @@ public class LayerImpl implements Layer {
      * <b>n_i = this_layer_neuron_count </b><br>
      * <b>n_{i-1} = previous_layer_neuron_count </b><br>
      * 
-     * @param aInputTensor <b>(m x n_{i-1} x 1) dim tensor.</b>
-     * @return <b>(m x n_i x 1) dim tensor.</b>
+     * @param aInputTensor <b>(1 x n_{i-1} x 1) dim tensor.</b>
+     * @return <b>(1 x n_i x 1) dim tensor.</b>
      */
     @Override
     public INDArray apply(INDArray aInputTensor) {
