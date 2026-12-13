@@ -22,6 +22,7 @@
       "source": "import static java.lang.System.out;\r\n\r\nimport org.nd4j.linalg.api.ndarray.INDArray;\r\nimport org.nd4j.linalg.factory.Nd4j;\r\n\r\nimport dev.bozlak.ann.*;\r\nimport dev.bozlak.ann.activation_functions.*;\r\nimport dev.bozlak.ann.loss_functions.*;",
       "metadata": {
         "language": "java",
+        "id": "9f77b5e7-fa5a-4aa3-8bbc-ad1abc3843fe",
         "executionSummary": {
           "executionOrder": 1,
           "success": true
@@ -52,18 +53,21 @@
       "source": "float[][][] _initWeightTensor = \r\n{{\r\n    { 0.0f, -0.1f, 0.4f, -0.4f  },\r\n    { 0.02f, -0.0f, 0.0f, -0.02f }\r\n}}; \r\nfloat[][][] _initBiasTensor = \r\n{{\r\n    {  0.8f },\r\n    { -0.12f }\r\n}};\r\nINDArray initialWeightTensor = Nd4j.create(_initWeightTensor);\r\nINDArray initialBiasTensor = Nd4j.create(_initBiasTensor);\r\n\r\nLayer hiddenLAyer = new LayerImpl(\r\n    initialWeightTensor, \r\n    initialBiasTensor, \r\n    ReLUFunctionImpl.getInstance()\r\n);\r\n\r\nfloat[][][] _sampleTensor = \r\n{{\r\n    { 0.02f },\r\n    { 0.2f },\r\n    { 0.003f },\r\n    { 0.0f }\r\n}};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\n\r\nLayer outputLayer = new LayerImpl(\r\n    Nd4j.ones(1, 1, 2),\r\n    Nd4j.zeros(1, 1, 1),\r\n    SigmoidFunctionImpl.getInstance()\r\n);\r\n\r\nLayer[] layers = { hiddenLAyer, outputLayer };\r\nANN nn = new ANNImpl(layers);\r\n\r\nINDArray nnSamplePredictionTensor = nn.apply(sampleTensor);",
       "metadata": {
         "language": "java",
+        "id": "44d5c217-0dd0-4e70-a005-25223c2bbfcf",
         "executionSummary": {
-          "executionOrder": 17,
-          "success": true
+          "executionOrder": 2,
+          "success": false
         }
       },
-      "execution_count": 17,
+      "execution_count": 2,
       "outputs": [
         {
           "output_type": "execute_result",
-          "data": {},
+          "data": {
+            "text/plain": "[main] INFO org.nd4j.linalg.factory.Nd4jBackend - Loaded [CpuBackend] backend\r\n[main] INFO org.nd4j.nativeblas.NativeOpsHolder - Number of threads used for linear algebra: 12\r\n[main] INFO org.nd4j.linalg.cpu.nativecpu.CpuNDArrayFactory - Binary level AVX/AVX2 optimization level AVX/AVX2\r\n[main] INFO org.nd4j.nativeblas.Nd4jBlas - Number of threads used for OpenMP BLAS: 12\r\n[main] INFO org.nd4j.linalg.api.ops.executioner.DefaultOpExecutioner - Backend used: [CPU]; OS: [Windows 11]\r\n[main] INFO org.nd4j.linalg.api.ops.executioner.DefaultOpExecutioner - Cores: [16]; Memory: [3,9GB];\r\n[main] INFO org.nd4j.linalg.api.ops.executioner.DefaultOpExecutioner - Blas vendor: [OPENBLAS]\r\n[main] INFO org.nd4j.linalg.cpu.nativecpu.CpuBackend - Backend build information:\n GCC: \"12.1.0\"\nSTD version: 201103L\nDEFAULT_ENGINE: samediff::ENGINE_CPU\nHAVE_FLATBUFFERS\nHAVE_OPENBLAS\r\n"
+          },
           "metadata": {},
-          "execution_count": 17
+          "execution_count": 2
         }
       ]
     },
@@ -73,12 +77,13 @@
       "source": "out.printf(\"nn_prediction_tensor = \\n%s \\n\\n\", nnSamplePredictionTensor);\r\n\r\nINDArray hiddenLayerOutputTensor = nn.getLayers()[0].apply(sampleTensor);\r\nout.printf(\"hidden_layer_output_tensor = \\n%s\\n\\n\", \r\n    hiddenLayerOutputTensor\r\n);",
       "metadata": {
         "language": "java",
+        "id": "838f7149-71f9-4ce8-9f50-917f3a0c0e2e",
         "executionSummary": {
-          "executionOrder": 18,
+          "executionOrder": 3,
           "success": true
         }
       },
-      "execution_count": 18,
+      "execution_count": 3,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -86,7 +91,7 @@
             "text/plain": "nn_prediction_tensor = \n[[[0.6859]]] \n\nhidden_layer_output_tensor = \n[[[0.7812], \n  [0]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 18
+          "execution_count": 3
         }
       ]
     },
@@ -96,12 +101,13 @@
       "source": "LossFunction bce = BinaryCrossEntropyImpl.getInstance();\r\nINDArray labelTensor = Nd4j.ones(1,1,1);\r\n\r\nINDArray lossTensor = bce.calculteLoss(nnSamplePredictionTensor, labelTensor);\r\nout.printf(\"lossTensor = \\n%s\\n\\n\",\r\n    lossTensor\r\n);",
       "metadata": {
         "language": "java",
+        "id": "23f3efe4-6932-42b0-9526-188d2600dbf5",
         "executionSummary": {
-          "executionOrder": 19,
+          "executionOrder": 4,
           "success": true
         }
       },
-      "execution_count": 19,
+      "execution_count": 4,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -109,7 +115,7 @@
             "text/plain": "lossTensor = \n[[[0.3770]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 19
+          "execution_count": 4
         }
       ]
     },
