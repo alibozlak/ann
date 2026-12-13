@@ -66,4 +66,14 @@ public class LayerImpl implements Layer {
     public void updateActivationFunction(ActivationFunction newActivationFunction) {
         this.activationFunction = newActivationFunction;
     }
+
+    @Override
+    public INDArray dZ_dW(INDArray layerInputTensor) {
+        return layerInputTensor.permute(0, 2, 1);
+    }
+
+    @Override
+    public INDArray dZ_dLayerInput() {
+        return this.weightTensor;
+    }
 }

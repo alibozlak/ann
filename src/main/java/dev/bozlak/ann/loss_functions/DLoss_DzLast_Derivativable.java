@@ -10,5 +10,5 @@ public interface DLoss_DzLast_Derivativable {
      * @param labelTensor <b>(m x 1 x 1) dim tensor.</b>
      * @return <b>(m x 1 x 1) dim tensor.</b>
      */
-    INDArray dLoss_dz(INDArray nnPredictionTensor, INDArray labelTensor);
+    INDArray dLoss_dzLast(INDArray nnPredictionTensor, INDArray labelTensor);
 }

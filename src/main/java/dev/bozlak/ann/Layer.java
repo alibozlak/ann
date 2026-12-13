@@ -35,13 +35,26 @@ public interface Layer extends Function<INDArray, INDArray> {
     ActivationFunction getActivationFunction();
     void updateActivationFunction(ActivationFunction newActivationFunction);
 
+    /**
+     * n_{i-1} = previous_layer_neuron_count <br>
+     * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
+     * @return <b>(m x 1 x n_{i-1} dimension tensor)
+     */
+    INDArray dZ_dW(INDArray layerInputTensor);
+
+    /**
+     * n_i = neuron_count <br>
+     * n_{i-1} = previous_layer_neuron_count <br>
+     * @return (1 x n_i x n_{i-1}) dimension <b>layer_weight_tensor</b>
+     */
+    INDArray dZ_dLayerInput();
+    
     // /**
-    //  * n_i = neuron_count <br>
-    //  * n_{i-1} = previous_layer_neuron_count <br>
-    //  * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
-    //  * @return <b>(m x n_i x 1 dim tensor)
+    //  * n_i = this_layer_neuron_count <br>
+    //  * @param zTensor Should be <b>(m x n_i x 1) tensor</b>
+    //  * @return <b>(m x n_i x 1) dim tensor.</b>
     //  */
-    // INDArray dg_dz(INDArray layerInputTensor);
+    // INDArray dZ_dB(INDArray zTensor);
 
     // /**
     //  * n_i = neuron_count <br>
@@ -49,7 +62,7 @@ public interface Layer extends Function<INDArray, INDArray> {
     //  * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
     //  * @return <b>(m x n_i x n_{i-1} dimension tensor)
     //  */
-    // INDArray dg_dLayerInput(INDArray layerInputColumnMatrix);
+    // INDArray dg_dLayerInput(INDArray layerInputTensor);
 
     // /**
     //  * n_i = neuron_count <br>

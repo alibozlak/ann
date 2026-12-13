@@ -30,8 +30,18 @@ public class BinaryCrossEntropyImpl implements BinaryCrossEntropy {
     }
 
     @Override
-    public INDArray dLoss_dz(INDArray nnPredictionTensor, INDArray labelTensor) {
-        // FixMe 
-        return null;
+    public INDArray dLoss_dzLast(INDArray nnPredictionTensor, INDArray labelTensor) {
+        return nnPredictionTensor.sub(labelTensor);     // <--- Copy. Not in-place.
+    }
+
+    @Override
+    public INDArray dLoss_dyHat(INDArray nnPredictionTensor, INDArray labelTensor) {
+        // Not implemented. Because this method can possible NaN. 
+        // zLast > 17 => yHat = 1. (Float precision problem.)
+        // DLoss(yHat) = (yHat - y)/(yHat*(1-yHat)).  <----- yHat should not 0 or 1. 
+        throw new UnsupportedOperationException("Not supported yet.");
+
+        // Recommended : 
+        // this.dLoss_dzLast(INDArray nnPredictionTensor, INDArray labelTensor) method. 
     }
 }
