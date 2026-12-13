@@ -146,7 +146,7 @@
       ]
     },
     {
-      "id": "5b107d3c-1323-4c1d-980d-f408723374ca",
+      "id": "08f885a9-0ff5-4041-bcad-c7b277985823",
       "cell_type": "code",
       "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
       "metadata": {
@@ -167,7 +167,7 @@
       ]
     },
     {
-      "id": "351a1a58-3c95-4915-8ebb-4f4143265d5f",
+      "id": "7f862551-a0fd-498c-9b76-b75e4b3405cd",
       "cell_type": "code",
       "source": "INDArray nnSamplePredictionTensor = nn.apply(sampleTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
       "metadata": {
@@ -190,7 +190,7 @@
       ]
     },
     {
-      "id": "efa87e34-8acb-45c1-8d18-20f3308e8b0b",
+      "id": "ccfbde15-a482-492c-af1e-5a42e9845d4c",
       "cell_type": "code",
       "source": "",
       "metadata": {
