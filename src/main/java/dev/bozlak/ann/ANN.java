@@ -10,31 +10,13 @@ public interface ANN extends Function<INDArray, INDArray> {
     
     int getLayerCount();
 
-    /**
-     * 
+    /** 
      * @param learningRate
      * @param trainingStepCount
-     * @param featureMatrix Should be <b>(feature_count x sample_size) dimension matrix</b>
-     * @param labelColumnMatrix Should be <b>(sample_size x 1) dimension matrix</b>
+     * @param featureMatrix Should be <b>(sample_size x feature_count x 1) dimension tensor</b>
+     * @param labelColumnMatrix Should be <b>(sample_size x 1 x 1) dimension tensor</b>
      */
-    void trainWithSampleBySample(
-        float learningRate, 
-        int trainingStepCount, 
-        INDArray featureMatrix, 
-        INDArray labelColumnMatrix,
-        LossFunction lossFunction
-    );
-
-    /**
-     * Batch (full-dataset) gradient descent : every step uses <b>all m samples at once</b>
-     * and updates the parameters <b>once</b> with the mean gradient. <br>
-     * 
-     * @param learningRate
-     * @param trainingStepCount
-     * @param featureMatrix Should be <b>(feature_count x sample_size) dimension matrix</b>
-     * @param labelColumnMatrix Should be <b>(sample_size x 1) dimension matrix</b>
-     */
-    void trainWithFullDatasetBatch(
+    ANN trainWithFullDatasetBatch(
         float learningRate, 
         int trainingStepCount, 
         INDArray featureMatrix, 

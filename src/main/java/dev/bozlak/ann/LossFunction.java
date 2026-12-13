@@ -4,13 +4,24 @@ import org.nd4j.linalg.api.ndarray.INDArray;
 
 public interface LossFunction {
 
+    /**
+     * 
+     * @param neuralNetwork
+     * @param nnPredicitonTensor <b>(m x 1 x 1) dim tensor.</b>
+     * @param labelTensor <b>(m x 1 x 1) dim tensor.</b>
+     * @return <b>(m x 1 x 1) dim tensor.</b>
+     */
     INDArray calculteLoss(
         ANN neuralNetwork,
-        INDArray datasetOrSingleSampleFeatureMatrix,
-        INDArray labelsetOtSingleLableLabelMatrix
+        INDArray nnPredicitonTensor,
+        INDArray labelTensor
     );
 
-    float dLoss_dNNPrediction(float nnPrediciton, float realLabel);
-
-    INDArray dLoss_dyHat_matrix(INDArray nnPredictionMatrix, INDArray labelMatrix);
+    /**
+     * 
+     * @param nnPredicitonTensor <b>(m x 1 x 1) dim tensor.</b>
+     * @param labelTensor <b>(m x 1 x 1) dim tensor.</b>
+     * @return <b>(m x 1 x 1) dim tensor.</b>
+     */
+    INDArray dLoss_dyHat(INDArray nnPredictionTensor, INDArray labelTensor);
 }
