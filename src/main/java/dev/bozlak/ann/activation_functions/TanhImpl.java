@@ -28,6 +28,20 @@ public class TanhImpl implements Tanh {
     }
 
     @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        INDArray upE = zMatrix.mul(2); 
+        Transforms.exp(upE, false); 
+        upE.addi(-1); 
+
+        INDArray downE = zMatrix.mul(2);
+        Transforms.exp(downE, false);
+        downE.addi(1);
+
+        upE.divi(downE);
+        return upE;
+    }
+
+    @Override
     public INDArray apply(INDArray zTensor) {
         INDArray upE = zTensor.mul(2); 
         Transforms.exp(upE, false); 

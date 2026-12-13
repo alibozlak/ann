@@ -76,4 +76,12 @@ public class LayerImpl implements Layer {
     public INDArray dZ_dLayerInput() {
         return this.weightTensor;
     }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray aInputMatrix) {
+        INDArray weightMatrix2dTensor = this.weightTensor.slice(0).dup(); 
+        INDArray biasMatrix2dTensor = this.biasTensor.slice(0).dup();
+        INDArray zMatrix = weightMatrix2dTensor.mmul(aInputMatrix).addi(biasMatrix2dTensor);
+        return this.activationFunction.applyWith2DTensor(zMatrix);
+    }
 }

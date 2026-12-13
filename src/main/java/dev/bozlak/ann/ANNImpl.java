@@ -30,9 +30,14 @@ public class ANNImpl implements ANN {
      */
     @Override
     public INDArray apply(INDArray datasetFeatureTensor) {
-        INDArray predictionTensor = this.layers[0].apply(datasetFeatureTensor);
-        for (int i = 1; i < this.layerCount; i++)
-            predictionTensor = this.layers[i].apply(predictionTensor);
-        return predictionTensor;
+        long m = datasetFeatureTensor.size(0);
+        long n0 = datasetFeatureTensor.size(1);
+        INDArray predictionMatrix2dTensor = datasetFeatureTensor.reshape(m, n0).transpose();
+
+        for (int i = 0; i < this.layerCount; i++)
+            predictionMatrix2dTensor = this.layers[i].applyWith2DTensor(predictionMatrix2dTensor);
+
+        long nLast = predictionMatrix2dTensor.size(0);
+        return predictionMatrix2dTensor.transpose().dup('c').reshape(m, nLast, 1);
     }
 }

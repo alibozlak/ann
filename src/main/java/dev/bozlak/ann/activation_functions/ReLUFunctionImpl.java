@@ -34,5 +34,10 @@ public class ReLUFunctionImpl implements ReLUFunction {
     public ActivationFunction getEnumActivationFunction() {
         return ActivationFunction.RELU;
     }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        return Transforms.max(zMatrix, 0.0, true);
+    }
     
 }

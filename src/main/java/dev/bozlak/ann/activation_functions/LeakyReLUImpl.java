@@ -59,4 +59,12 @@ public class LeakyReLUImpl implements LeakyReLU {
     public ActivationFunction getEnumActivationFunction() {
         return ActivationFunction.LEAKY_RELU;
     }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        INDArray leakyTensor = zMatrix.mul(this.epsilon);
+        Transforms.max(leakyTensor, zMatrix, false);
+
+        return leakyTensor;
+    }
 }

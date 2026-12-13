@@ -34,4 +34,9 @@ public class IdentityImpl implements IdentityFunction {
     public INDArray apply(INDArray zTensor) {
         return zTensor;
     }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        return zMatrix;
+    }
 }

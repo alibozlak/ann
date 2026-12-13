@@ -20,6 +20,16 @@ public interface Layer extends Function<INDArray, INDArray> {
     INDArray getBiasTensor();
 
     /**
+     * m = sample_count <br>
+     * n_i = neuron_count <br>
+     * n_{i-1} = previous_layer_neuron_count <br>
+     * 
+     * @param aInputMatrix Should be <b>(n_{i-1} x m) dim matrix (2D tensor)</b>
+     * @return <b>(n_i x m) dim matrix (2D tensor) </b>
+     */
+    INDArray applyWith2DTensor(INDArray aInputMatrix);
+
+    /**
      * n_i = neuron_count <br>
      * n_{i-1} = previous_layer_neuron_count <br>
      * @param newWeightTensor Should be <b>(1 x n_i x n_{i-1}) dimension tensor</b>
@@ -38,7 +48,7 @@ public interface Layer extends Function<INDArray, INDArray> {
     /**
      * n_{i-1} = previous_layer_neuron_count <br>
      * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
-     * @return <b>(m x 1 x n_{i-1} dimension tensor)
+     * @return <b>(m x 1 x n_{i-1} dimension tensor)</b>
      */
     INDArray dZ_dW(INDArray layerInputTensor);
 

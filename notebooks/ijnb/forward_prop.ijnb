@@ -80,7 +80,7 @@
     {
       "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
       "cell_type": "code",
-      "source": "float[][][] _sampleTensor = \r\n{{\r\n    { 4.0f },\r\n    { 0.2f },\r\n    { 2.0f },\r\n    { 0.0f }\r\n},\r\n{\r\n    { 4.0f },\r\n    { 0.2f },\r\n    { 2.0f },\r\n    { 0.0f }\r\n}\r\n};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\nout.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n    sampleTensor\r\n);",
+      "source": "float[][][] _sampleTensor = {\r\n    { {4.0f}, {0.2f}, {2.0f}, {0.0f} },\r\n    { {0.0f}, {1.0f}, {0.0f}, {0.0f} }\r\n};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\nout.printf(\"sampleTensor =\\n%s\\n\\n\",\r\n    sampleTensor\r\n);",
       "metadata": {
         "language": "java",
         "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
@@ -94,7 +94,7 @@
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]], \n\n [[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]]]\n\n"
+            "text/plain": "sampleTensor =\n[[[4.0000], \n  [0.2000], \n  [2.0000], \n  [0]], \n\n [[0], \n  [1.0000], \n  [0], \n  [0]]]\n\n"
           },
           "metadata": {},
           "execution_count": 4
@@ -104,46 +104,46 @@
     {
       "id": "514501f8-1e8d-48ca-8dac-5025802968af",
       "cell_type": "code",
-      "source": "INDArray layerOutputTensor = layer.apply(sampleTensor);\r\nout.printf(\"layerOutputTensor = \\n%s\\n\\n\",\r\n    layerOutputTensor\r\n);\r\n// *********************** m > 1 : MatMul error. 3D ndarray's matmul has not broadcasting ..!! ****************************",
+      "source": "long m = sampleTensor.size(0);\r\nlong n0 = sampleTensor.size(1);\r\n\r\n// (m x n_0 x 1) -> (m x n_0) -> (n_0 x m)\r\nINDArray datasetFeatureMatrix2dTensor = sampleTensor.reshape(m, n0).transpose();\r\n\r\nINDArray layerOutputMatrix = layer.applyWith2DTensor(datasetFeatureMatrix2dTensor);\r\nout.printf(\"layerOutputMatrix = \\n%s\\n\\n\",\r\n    layerOutputMatrix\r\n);",
       "metadata": {
         "language": "java",
         "id": "514501f8-1e8d-48ca-8dac-5025802968af",
         "executionSummary": {
-          "executionOrder": 6,
-          "success": false
+          "executionOrder": 5,
+          "success": true
         }
       },
-      "execution_count": 6,
+      "execution_count": 5,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "Op name matmul - no output arrays were provided and calculateOutputShape failed to execute\norg.nd4j.linalg.exception.ND4JIllegalStateException: Op name matmul - no output arrays were provided and calculateOutputShape failed to execute\r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.exec(NativeOpExecutioner.java:1513)\r\n\tat org.nd4j.linalg.factory.Nd4j.exec(Nd4j.java:6545)\r\n\tat org.nd4j.linalg.factory.Nd4j.matmul(Nd4j.java:880)\r\n\tat org.nd4j.linalg.factory.Nd4j.matmul(Nd4j.java:898)\r\n\tat dev.bozlak.ann.LayerImpl.apply(LayerImpl.java:32)\r\n\tat dev.bozlak.ann.LayerImpl.apply(LayerImpl.java:1)\r\n\tat .(#18:1)\r\nCaused by: java.lang.RuntimeException: Op matmul with name f41306de-8770-4c3e-8e34-fd70e1555f7f failed to execute. Here is the error from c++: \r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.calculateOutputShape(NativeOpExecutioner.java:1674)\r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.calculateOutputShape(NativeOpExecutioner.java:1580)\r\n\tat org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner.exec(NativeOpExecutioner.java:1502)\r\n\t... 6 more\r\n\nlayerOutputTensor = \nnull\n\n[main] ERROR org.nd4j.linalg.cpu.nativecpu.ops.NativeOpExecutioner - Failed to calculate output shapes for op matmul. Attempted to execute with 2 inputs, 0 outputs, 2 targs, 0 iargs, 0 bargs and 0 dargs. Inputs: [(FLOAT,[1,2,4],c), (FLOAT,[2,4,1],c)] - Please see above message (printed out from c++) for a possible cause of error.\r\n"
+            "text/plain": "layerOutputMatrix = \n[[   21.3800,    3.7000], \n [   12.3000,         0]]\n\n"
           },
           "metadata": {},
-          "execution_count": 6
+          "execution_count": 5
         }
       ]
     },
     {
       "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
       "cell_type": "code",
-      "source": "Layer outputLayer = new LayerImpl(\r\n    Nd4j.zeros(1, 1, 2),\r\n    Nd4j.zeros(1, 1, 1),\r\n    SigmoidFunctionImpl.getInstance()\r\n);",
+      "source": "Layer outputLayer = new LayerImpl(\r\n    Nd4j.create(new float[][][]{{{0.1f, -0.2f}}}),\r\n    Nd4j.create(new float[][][]{{{0.5f}}}),\r\n    SigmoidFunctionImpl.getInstance()\r\n);",
       "metadata": {
         "language": "java",
         "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
         "executionSummary": {
-          "executionOrder": 17,
+          "executionOrder": 6,
           "success": true
         }
       },
-      "execution_count": 17,
+      "execution_count": 6,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {},
           "metadata": {},
-          "execution_count": 17
+          "execution_count": 6
         }
       ]
     },
@@ -153,18 +153,19 @@
       "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
       "metadata": {
         "language": "java",
+        "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
         "executionSummary": {
-          "executionOrder": 18,
+          "executionOrder": 7,
           "success": true
         }
       },
-      "execution_count": 18,
+      "execution_count": 7,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {},
           "metadata": {},
-          "execution_count": 18
+          "execution_count": 7
         }
       ]
     },
@@ -174,20 +175,21 @@
       "source": "INDArray nnSamplePredictionTensor = nn.apply(sampleTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
       "metadata": {
         "language": "java",
+        "id": "020ead1f-d594-4760-af58-5fb7317e385f",
         "executionSummary": {
-          "executionOrder": 20,
+          "executionOrder": 8,
           "success": true
         }
       },
-      "execution_count": 20,
+      "execution_count": 8,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "nnPredicitonTensorForSample = \n[[[0.5000]]]\n\n"
+            "text/plain": "nnPredicitonTensorForSample = \n[[[0.5444]], \n\n [[0.7047]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 20
+          "execution_count": 8
         }
       ]
     },

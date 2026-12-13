@@ -46,4 +46,13 @@ public class SigmoidFunctionImpl implements SigmoidFunction {
     public ActivationFunction getEnumActivationFunction() {
         return ActivationFunction.SIGMOID;
     }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        INDArray minusZMatrix2dTensor = zMatrix.mul(-1);
+        Transforms.exp(minusZMatrix2dTensor, false);
+        minusZMatrix2dTensor.addi(1).rdivi(1);
+
+        return minusZMatrix2dTensor;
+    }
 }
