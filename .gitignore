@@ -38,5 +38,9 @@ build/
 ### Mac OS ###
 .DS_Store
 
-# ### Notebooks ###
-# notebooks/
+### Notebooks ###
+  # IJNB's : 
+notebooks/ijnb/
+
+### Project Notes ###
+ann_project_notes.md

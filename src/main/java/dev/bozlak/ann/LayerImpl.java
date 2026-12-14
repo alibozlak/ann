@@ -3,7 +3,7 @@ package dev.bozlak.ann;
 import org.nd4j.linalg.api.ndarray.INDArray;
 import org.nd4j.linalg.factory.Nd4j;
 
-public class LayerImpl implements Layer {
+public final class LayerImpl implements Layer {
 
     private INDArray weightTensor;
     private INDArray biasTensor;

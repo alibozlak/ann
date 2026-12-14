@@ -67,32 +67,46 @@ public class ANNImpl implements ANN {
         INDArray featureMatrix, 
         INDArray labelRowMatrix, 
         LossFunction lossFunction
-    ) {
-        int layerCount = this.getLayerCount();
+    ) {                 
+        // ********************************************************************************************************
+        // ********************************* FixMe : Human Readable Code ******************************************
+        // ********************************************************************************************************
         int m = labelRowMatrix.columns();
-        INDArray[][] allZtensors = new INDArray[layerCount][m];     //Each zTensor (1 x n_i x 1) dim.
-        INDArray[] dLoss_dzLast_1_nLast_1_tensorArray;
+        INDArray[][] allZtensors = new INDArray[this.layerCount][m];  //Each zTensor (1 x n_i x 1) dim.
+
+        INDArray[] newWeightTensors = new INDArray[this.layerCount];
+        INDArray[] newBiasTensors   = new INDArray[this.layerCount];
 
         for (int loopIndex = 0; loopIndex < loopCount; loopIndex++){
             // Fill all layers' zTensors : 
                 INDArray aInputMatrix = featureMatrix;
-                for (int layerIndex = 0; layerIndex < layerCount; layerIndex++){
-                    INDArray layerIndex_zMatrix = this.getLayers()[layerIndex].getZmatrix2dTensor(aInputMatrix);
-                    allZtensors[layerIndex] = this.getLayers()[layerIndex].getZ_3dTensor(layerIndex_zMatrix);
+                for (int layerIndex = 0; layerIndex < this.layerCount; layerIndex++){
+                    Layer layer_layerIndex = this.getLayers()[layerIndex];
+
+                    INDArray layerIndex_zMatrix = layer_layerIndex.getZmatrix2dTensor(aInputMatrix);
+                    allZtensors[layerIndex] = layer_layerIndex.getZ_3dTensor(layerIndex_zMatrix);
                     
-                    aInputMatrix = this.getLayers()[layerIndex].getActivationFunction()
+                    aInputMatrix = layer_layerIndex.getActivationFunction()
                         .applyWith2DTensor(layerIndex_zMatrix);
+
+                    // Initial newWeight and newBias Tenors : 
+                        newWeightTensors[layerIndex] = Nd4j.zerosLike(
+                            layer_layerIndex.getWeightTensor()
+                        );
+                        newBiasTensors[layerIndex] = Nd4j.zerosLike(
+                            layer_layerIndex.getBiasTensor()
+                        );
+                    // **************************************
                 }
             // ***************************
 
             // INDArray predictionMatrix2dTensor = aInputMatrix;
                 INDArray nnPrediction3dTensor = this.convertFromPredictioMatrixToPredictionTensor(aInputMatrix);
-            
             INDArray label3dTensor = labelRowMatrix.reshape(m, 1, 1).dup();
 
             // (Output Layer should has 1 neuron.. ???)  dLoss_dzLast section :
                 INDArray dLoss_dzLast_3dTensor;
-                ActivationFunction outputLayerActivationFunc = this.getLayers()[layerCount-1].getActivationFunction();
+                ActivationFunction outputLayerActivationFunc = this.getLayers()[this.layerCount-1].getActivationFunction();
                 if (
                     lossFunction instanceof DLoss_DzLast_Derivativable &&
                     outputLayerActivationFunc instanceof SigmoidFunction
@@ -103,22 +117,91 @@ public class ANNImpl implements ANN {
                 } else {
                         INDArray dLoss_dyHat_tensor = lossFunction.dLoss_dyHat(nnPrediction3dTensor, label3dTensor);
                         INDArray dgLast_dzLast = outputLayerActivationFunc.dg_dz(
-                            this.convertFromZ_1_nLast_1_TensorArray_to_Z_m_nLast_1(allZtensors[layerCount-1])
+                            this.convertFromZ_1_nLast_1_TensorArray_to_Z_m_nLast_1(allZtensors[this.layerCount-1])
                         );
-                        dLoss_dzLast_3dTensor = dLoss_dyHat_tensor.mul(dgLast_dzLast);
+                        dLoss_dzLast_3dTensor = dLoss_dyHat_tensor.mmul(dgLast_dzLast);
                 }
 
-                dLoss_dzLast_1_nLast_1_tensorArray = this.convertFromZ_m_nLast_1_TensorToZ_1_nLast_1_mCount_Tensors(
+                INDArray[] dLoss_dzLast_1_nLast_1_tensorArray = this.convertFromZ_m_nLast_1_TensorToZ_1_nLast_1_mCount_Tensors(
                     dLoss_dzLast_3dTensor
                 );
             // *************
 
-            // Section
-                
-            // *********
+            // Calculate new_parameters section :
+                // DLoss(zLast) ready.
+                // Sample by sample DzLast(W_i) and DzLast(B_i) : 
+                    for (int sampleIndex = 0; sampleIndex < m; sampleIndex++){
+                        INDArray sampleIndex_DzLast = dLoss_dzLast_1_nLast_1_tensorArray[sampleIndex];
+
+                        INDArray lastLayerInputTensor = featureMatrix.getColumn(sampleIndex)
+                            .reshape(1, featureMatrix.rows(), 1);
+                        if (this.layerCount > 1){
+                            INDArray zTensorSampleIndexSecondLast = allZtensors[this.layerCount-2][sampleIndex];
+                            lastLayerInputTensor = this.getLayers()[this.layerCount-2].getActivationFunction()
+                                .apply(zTensorSampleIndexSecondLast);
+                        }
+                        newWeightTensors[this.layerCount-1] = newWeightTensors[this.layerCount-1].addi(
+                            sampleIndex_DzLast.mul( lastLayerInputTensor )  
+                        );
+                        newBiasTensors[this.layerCount-1]   = newBiasTensors[this.layerCount-1].addi(
+                            sampleIndex_DzLast.dup()
+                        );
+                        
+                        if (this.layerCount > 1){
+                            INDArray aOutputTensor =  sampleIndex_DzLast.mul(
+                                this.getLayers()[this.layerCount-1].getWeightTensor()
+                            );
+                            for (int layerIndexInverse = this.layerCount-2; layerIndexInverse > -1; layerIndexInverse--){
+                                ActivationFunction activationFunctionLayerInverse = 
+                                    this.getLayers()[layerIndexInverse].getActivationFunction();
+                                INDArray zTensorSampleIndex = allZtensors[layerIndexInverse][sampleIndex];
+                                INDArray dgLayerIndexInverse_dz = activationFunctionLayerInverse.dg_dz(zTensorSampleIndex);
+
+                                // -------------
+                                INDArray layerIndexInverseLayerInputTensor = featureMatrix.getColumn(sampleIndex)
+                                    .reshape(1, featureMatrix.rows(), 1);
+                                if (layerIndexInverse != 0){
+                                    INDArray zTensorSampleIndexLayerIndexInverseBefore = allZtensors[layerIndexInverse-1][sampleIndex];
+                                    layerIndexInverseLayerInputTensor = this.getLayers()[layerIndexInverse-1].getActivationFunction()
+                                        .apply(zTensorSampleIndexLayerIndexInverseBefore);
+                                }
+                                INDArray matrixMul = aOutputTensor.mmul(dgLayerIndexInverse_dz);
+                                newWeightTensors[layerIndexInverse] = newWeightTensors[layerIndexInverse].addi(
+                                    matrixMul.mul(
+                                        this.getLayers()[layerIndexInverse].dZ_dW(layerIndexInverseLayerInputTensor)
+                                    )
+                                );
+                                newBiasTensors[layerIndexInverse] = newBiasTensors[layerIndexInverse].addi(
+                                    matrixMul
+                                );
+
+                                aOutputTensor = matrixMul.mul(
+                                    this.getLayers()[layerIndexInverse].getWeightTensor()
+                                );
+                            }
+                        }
+                    }
+                // **********************************************
+            // **********************************
+
+            // Assign new_parameters to layers :
+                for (int layerIndex = 0; layerIndex < this.layerCount; layerIndex++){
+                    // Mean derivatives :
+                    newWeightTensors[layerIndex].divi(m);
+                    newBiasTensors[layerIndex].divi(m);
+
+                    Layer layer_layerIndex = this.getLayers()[layerIndex];
+                    layer_layerIndex.updateWeightTensor(
+                        newWeightTensors[layerIndex].muli((-1.0f)*learningRate).addi( layer_layerIndex.getWeightTensor() )
+                    );
+                    layer_layerIndex.updateBiasTensor(
+                        newBiasTensors[layerIndex].muli((-1.0f)*learningRate).addi( layer_layerIndex.getBiasTensor() )
+                    );
+                }
+            // *********************************
         }
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        return this;
     }
 
     private INDArray convertFromPredictioMatrixToPredictionTensor(INDArray predictionMatrix2dTensor) {
