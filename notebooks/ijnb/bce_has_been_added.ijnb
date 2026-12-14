@@ -103,11 +103,11 @@
         "language": "java",
         "id": "23f3efe4-6932-42b0-9526-188d2600dbf5",
         "executionSummary": {
-          "executionOrder": 6,
+          "executionOrder": 4,
           "success": true
         }
       },
-      "execution_count": 6,
+      "execution_count": 4,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -115,7 +115,7 @@
             "text/plain": "nnPredicitonTensor = \n[[[0.5444]], \n\n [[0.7047]]]\n\nlabelTensor = \n[[[1.0000]], \n\n [[1.0000]]]\n\n----------------------\n\nlossTensor = \n[[[0.6081]], \n\n [[0.3499]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 6
+          "execution_count": 4
         }
       ]
     },
@@ -127,11 +127,11 @@
         "language": "java",
         "id": "bed86b31-b2e1-4064-9bcd-187b4f2421f5",
         "executionSummary": {
-          "executionOrder": 8,
+          "executionOrder": 5,
           "success": true
         }
       },
-      "execution_count": 8,
+      "execution_count": 5,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -139,7 +139,7 @@
             "text/plain": "cost = 0,479010\n\n"
           },
           "metadata": {},
-          "execution_count": 8
+          "execution_count": 5
         }
       ]
     },

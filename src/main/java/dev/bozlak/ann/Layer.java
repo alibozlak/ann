@@ -27,6 +27,16 @@ public interface Layer extends Function<INDArray, INDArray> {
      * @param aInputMatrix Should be <b>(n_{i-1} x m) dim matrix (2D tensor)</b>
      * @return <b>(n_i x m) dim matrix (2D tensor) </b>
      */
+    INDArray getZmatrix2dTensor(INDArray aInputMatrix);
+
+    /**
+     * m = sample_count <br>
+     * n_i = neuron_count <br>
+     * n_{i-1} = previous_layer_neuron_count <br>
+     * 
+     * @param aInputMatrix Should be <b>(n_{i-1} x m) dim matrix (2D tensor)</b>
+     * @return <b>(n_i x m) dim matrix (2D tensor) </b>
+     */
     INDArray applyWith2DTensor(INDArray aInputMatrix);
 
     /**
@@ -44,6 +54,15 @@ public interface Layer extends Function<INDArray, INDArray> {
 
     ActivationFunction getActivationFunction();
     void updateActivationFunction(ActivationFunction newActivationFunction);
+
+    /**
+     * m = sample_count <br>
+     * n_i = neuron_count <br>
+     * 
+     * @param zMatrix Should be <b>(n_i x m) dim matrix (2D tensor)</b>
+     * @return <b>(1 x n_i x 1)[] </b> dim 3D tensor's array. array.length = m. 
+     */
+    INDArray[] getZ_3dTensor(INDArray zMatrix);
 
     /**
      * n_{i-1} = previous_layer_neuron_count <br>

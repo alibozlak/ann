@@ -38,5 +38,5 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Notebooks ###
-notebooks/
+# ### Notebooks ###
+# notebooks/

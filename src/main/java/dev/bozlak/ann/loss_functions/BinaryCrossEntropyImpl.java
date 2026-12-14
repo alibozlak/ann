@@ -29,6 +29,12 @@ public class BinaryCrossEntropyImpl implements BinaryCrossEntropy {
         return oneMinusPredictionTensor.muli(-1);
     }
 
+    /**
+     * 
+     * @param nnPredicitonTensor <b>(m x 1 x 1) dim tensor.</b>
+     * @param labelTensor <b>(m x 1 x 1) dim tensor.</b>
+     * @return <b>(m x 1 x 1) dim tensor.</b>
+     */
     @Override
     public INDArray dLoss_dzLast(INDArray nnPredictionTensor, INDArray labelTensor) {
         return nnPredictionTensor.sub(labelTensor);     // <--- Copy. Not in-place.

@@ -68,6 +68,26 @@ public class LayerImpl implements Layer {
     }
 
     @Override
+    public INDArray[] getZ_3dTensor(INDArray zMatrix) {
+        int neuronCount = zMatrix.rows();
+        int sampleCount = zMatrix.columns();
+
+        INDArray[] zTensors = new INDArray[sampleCount];
+        for (int i = 0; i < sampleCount; i++) {
+            zTensors[i] = zMatrix
+                .getColumn(i)                        
+                .dup('c')                            
+                .reshape('c', 1, neuronCount, 1);    // (1 x n_i x 1)
+        }
+        return zTensors;
+
+        // return zMatrix
+        //     .transpose()                                 
+        //     .dup('c')                                     
+        //     .reshape('c', sampleCount, neuronCount, 1);
+    }
+
+    @Override
     public INDArray dZ_dW(INDArray layerInputTensor) {
         return layerInputTensor.permute(0, 2, 1);
     }
@@ -79,9 +99,14 @@ public class LayerImpl implements Layer {
 
     @Override
     public INDArray applyWith2DTensor(INDArray aInputMatrix) {
+        INDArray zMatrix = this.getZmatrix2dTensor(aInputMatrix);
+        return this.activationFunction.applyWith2DTensor(zMatrix);
+    }
+
+    @Override 
+    public INDArray getZmatrix2dTensor(INDArray aInputMatrix){
         INDArray weightMatrix2dTensor = this.weightTensor.slice(0).dup(); 
         INDArray biasMatrix2dTensor = this.biasTensor.slice(0).dup();
-        INDArray zMatrix = weightMatrix2dTensor.mmul(aInputMatrix).addi(biasMatrix2dTensor);
-        return this.activationFunction.applyWith2DTensor(zMatrix);
+        return weightMatrix2dTensor.mmul(aInputMatrix).addi(biasMatrix2dTensor);
     }
 }
