@@ -50,7 +50,7 @@
     {
       "id": "44d5c217-0dd0-4e70-a005-25223c2bbfcf",
       "cell_type": "code",
-      "source": "float[][][] _initWeightTensor = \r\n{{\r\n    { 0.0f, -0.1f, 0.4f, -0.4f  },\r\n    { 0.02f, -0.0f, 0.0f, -0.02f }\r\n}}; \r\nfloat[][][] _initBiasTensor = \r\n{{\r\n    {  0.8f },\r\n    { -0.12f }\r\n}};\r\nINDArray initialWeightTensor = Nd4j.create(_initWeightTensor);\r\nINDArray initialBiasTensor = Nd4j.create(_initBiasTensor);\r\n\r\nLayer hiddenLAyer = new LayerImpl(\r\n    initialWeightTensor, \r\n    initialBiasTensor, \r\n    ReLUFunctionImpl.getInstance()\r\n);\r\n\r\nfloat[][][] _sampleTensor = \r\n{{\r\n    { 0.02f },\r\n    { 0.2f },\r\n    { 0.003f },\r\n    { 0.0f }\r\n}};\r\nINDArray sampleTensor = Nd4j.create(_sampleTensor);\r\n\r\nLayer outputLayer = new LayerImpl(\r\n    Nd4j.ones(1, 1, 2),\r\n    Nd4j.zeros(1, 1, 1),\r\n    SigmoidFunctionImpl.getInstance()\r\n);\r\n\r\nLayer[] layers = { hiddenLAyer, outputLayer };\r\nANN nn = new ANNImpl(layers);\r\n\r\nINDArray nnSamplePredictionTensor = nn.apply(sampleTensor);",
+      "source": "float[][][] _initWeightTensor = \r\n{{\r\n    { 0.0f, -1.1f, 8.4f, -2.4f  },\r\n    { 4.0f, -8.0f, 0.0f, -0.02f }\r\n}}; \r\nfloat[][][] _initBiasTensor = \r\n{{\r\n    {  4.8f },\r\n    { -2.1f }\r\n}};\r\nINDArray initialWeightTensor = Nd4j.create(_initWeightTensor);\r\nINDArray initialBiasTensor = Nd4j.create(_initBiasTensor);\r\n\r\nLayer hiddenLAyer = new LayerImpl(\r\n    initialWeightTensor, \r\n    initialBiasTensor, \r\n    ReLUFunctionImpl.getInstance()\r\n);\r\n\r\nfloat[][] _sampleMatrix = {\r\n    { 4.0f, 0.0f },\r\n    { 0.2f, 1.0f },\r\n    { 2.0f, 0.0f },\r\n    { 0.0f, 0.0f },\r\n};\r\nINDArray sampleMatrix = Nd4j.create(_sampleMatrix);\r\n\r\nLayer outputLayer = new LayerImpl(\r\n    Nd4j.create(new float[][][]{{{0.1f, -0.2f}}}),\r\n    Nd4j.create(new float[][][]{{{0.5f}}}),\r\n    SigmoidFunctionImpl.getInstance()\r\n);\r\n\r\nLayer[] layers = { hiddenLAyer, outputLayer };\r\nANN nn = new ANNImpl(layers);\r\n\r\nINDArray nnSamplePredictionMatrix = nn.apply(sampleMatrix);",
       "metadata": {
         "language": "java",
         "id": "44d5c217-0dd0-4e70-a005-25223c2bbfcf",
@@ -74,7 +74,7 @@
     {
       "id": "838f7149-71f9-4ce8-9f50-917f3a0c0e2e",
       "cell_type": "code",
-      "source": "out.printf(\"nn_prediction_tensor = \\n%s \\n\\n\", nnSamplePredictionTensor);\r\n\r\nINDArray hiddenLayerOutputTensor = nn.getLayers()[0].apply(sampleTensor);\r\nout.printf(\"hidden_layer_output_tensor = \\n%s\\n\\n\", \r\n    hiddenLayerOutputTensor\r\n);",
+      "source": "out.printf(\"nn_prediction_matrix = \\n%s \\n\\n\", nnSamplePredictionMatrix);\r\n\r\nINDArray hiddenLayerOutputMatrix = nn.getLayers()[0].applyWith2DTensor(sampleMatrix);\r\nout.printf(\"hidden_layer_output_tensor = \\n%s\\n\\n\", \r\n    hiddenLayerOutputMatrix\r\n);",
       "metadata": {
         "language": "java",
         "id": "838f7149-71f9-4ce8-9f50-917f3a0c0e2e",
@@ -88,7 +88,7 @@
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "nn_prediction_tensor = \n[[[0.6859]]] \n\nhidden_layer_output_tensor = \n[[[0.7812], \n  [0]]]\n\n"
+            "text/plain": "nn_prediction_matrix = \n[[    0.5444,    0.7047]] \n\nhidden_layer_output_tensor = \n[[   21.3800,    3.7000], \n [   12.3000,         0]]\n\n"
           },
           "metadata": {},
           "execution_count": 3
@@ -98,29 +98,53 @@
     {
       "id": "23f3efe4-6932-42b0-9526-188d2600dbf5",
       "cell_type": "code",
-      "source": "LossFunction bce = BinaryCrossEntropyImpl.getInstance();\r\nINDArray labelTensor = Nd4j.ones(1,1,1);\r\n\r\nINDArray lossTensor = bce.calculteLoss(nnSamplePredictionTensor, labelTensor);\r\nout.printf(\"lossTensor = \\n%s\\n\\n\",\r\n    lossTensor\r\n);",
+      "source": "LossFunction bce = BinaryCrossEntropyImpl.getInstance();\r\nINDArray labelTensor = Nd4j.ones(2,1,1);\r\n\r\nINDArray nnSamplePredictionTensor = nnSamplePredictionMatrix.reshape(2,1,1);\r\nINDArray lossTensor = bce.calculteLoss(nnSamplePredictionTensor, labelTensor);\r\nout.printf(\"nnPredicitonTensor = \\n%s\\n\\nlabelTensor = \\n%s\\n\\n----------------------\\n\\nlossTensor = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor, labelTensor, lossTensor\r\n);",
       "metadata": {
         "language": "java",
         "id": "23f3efe4-6932-42b0-9526-188d2600dbf5",
         "executionSummary": {
-          "executionOrder": 4,
+          "executionOrder": 6,
           "success": true
         }
       },
-      "execution_count": 4,
+      "execution_count": 6,
       "outputs": [
         {
           "output_type": "execute_result",
           "data": {
-            "text/plain": "lossTensor = \n[[[0.3770]]]\n\n"
+            "text/plain": "nnPredicitonTensor = \n[[[0.5444]], \n\n [[0.7047]]]\n\nlabelTensor = \n[[[1.0000]], \n\n [[1.0000]]]\n\n----------------------\n\nlossTensor = \n[[[0.6081]], \n\n [[0.3499]]]\n\n"
           },
           "metadata": {},
-          "execution_count": 4
+          "execution_count": 6
         }
       ]
     },
     {
-      "id": "bd9e9df4-bbd5-430c-a76e-c4370a67d343",
+      "id": "bed86b31-b2e1-4064-9bcd-187b4f2421f5",
+      "cell_type": "code",
+      "source": "float cost = CostFunctionForOutputLayerHasOneNeuron.calculateCost(lossTensor);\r\nout.printf(\"cost = %f\\n\\n\", \r\n    cost\r\n);",
+      "metadata": {
+        "language": "java",
+        "id": "bed86b31-b2e1-4064-9bcd-187b4f2421f5",
+        "executionSummary": {
+          "executionOrder": 8,
+          "success": true
+        }
+      },
+      "execution_count": 8,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": "cost = 0,479010\n\n"
+          },
+          "metadata": {},
+          "execution_count": 8
+        }
+      ]
+    },
+    {
+      "id": "2c50eb84-9e90-4936-98c5-ebfc2e2f03a1",
       "cell_type": "code",
       "source": "",
       "metadata": {

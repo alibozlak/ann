@@ -85,11 +85,11 @@
         "language": "java",
         "id": "78bab311-62ef-49c3-a6ed-466dc2c2e824",
         "executionSummary": {
-          "executionOrder": 5,
+          "executionOrder": 4,
           "success": true
         }
       },
-      "execution_count": 5,
+      "execution_count": 4,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -97,7 +97,7 @@
             "text/plain": "sampleMatrix_n0_by_m = \n[[    4.0000,         0], \n [    0.2000,    1.0000], \n [    2.0000,         0], \n [         0,         0]]\n\n"
           },
           "metadata": {},
-          "execution_count": 5
+          "execution_count": 4
         }
       ]
     },
@@ -109,11 +109,11 @@
         "language": "java",
         "id": "514501f8-1e8d-48ca-8dac-5025802968af",
         "executionSummary": {
-          "executionOrder": 6,
+          "executionOrder": 5,
           "success": true
         }
       },
-      "execution_count": 6,
+      "execution_count": 5,
       "outputs": [
         {
           "output_type": "execute_result",
@@ -121,7 +121,7 @@
             "text/plain": "layerOutputMatrix = \n[[   21.3800,    3.7000], \n [   12.3000,         0]]\n\n"
           },
           "metadata": {},
-          "execution_count": 6
+          "execution_count": 5
         }
       ]
     },
@@ -132,6 +132,28 @@
       "metadata": {
         "language": "java",
         "id": "5561fd91-ab53-4493-8e2a-4d8d8f662a58",
+        "executionSummary": {
+          "executionOrder": 6,
+          "success": true
+        }
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {},
+          "metadata": {},
+          "execution_count": 6
+        }
+      ]
+    },
+    {
+      "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
+      "cell_type": "code",
+      "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
+      "metadata": {
+        "language": "java",
+        "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
         "executionSummary": {
           "executionOrder": 7,
           "success": true
@@ -148,12 +170,12 @@
       ]
     },
     {
-      "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
+      "id": "020ead1f-d594-4760-af58-5fb7317e385f",
       "cell_type": "code",
-      "source": "Layer[] layers = { layer, outputLayer };\r\nANN nn = new ANNImpl(layers);",
+      "source": "INDArray nnSamplePredictionMatrix = nn.apply(datasetFeatureMatrix2dTensor);\r\nout.printf(\"nnPredicitonMatrix = \\n%s\\n\\n\",\r\n    nnSamplePredictionMatrix\r\n);",
       "metadata": {
         "language": "java",
-        "id": "f6937c7f-e775-497c-adcb-f309cb7a49c7",
+        "id": "020ead1f-d594-4760-af58-5fb7317e385f",
         "executionSummary": {
           "executionOrder": 8,
           "success": true
@@ -163,33 +185,11 @@
       "outputs": [
         {
           "output_type": "execute_result",
-          "data": {},
-          "metadata": {},
-          "execution_count": 8
-        }
-      ]
-    },
-    {
-      "id": "020ead1f-d594-4760-af58-5fb7317e385f",
-      "cell_type": "code",
-      "source": "INDArray nnSamplePredictionTensor = nn.apply(datasetFeatureMatrix2dTensor);\r\nout.printf(\"nnPredicitonTensorForSample = \\n%s\\n\\n\",\r\n    nnSamplePredictionTensor\r\n);",
-      "metadata": {
-        "language": "java",
-        "id": "020ead1f-d594-4760-af58-5fb7317e385f",
-        "executionSummary": {
-          "executionOrder": 10,
-          "success": true
-        }
-      },
-      "execution_count": 10,
-      "outputs": [
-        {
-          "output_type": "execute_result",
           "data": {
-            "text/plain": "nnPredicitonTensorForSample = \n[[[0.5444]], \n\n [[0.7047]]]\n\n"
+            "text/plain": "nnPredicitonMatrix = \n[[    0.5444,    0.7047]]\n\n"
           },
           "metadata": {},
-          "execution_count": 10
+          "execution_count": 8
         }
       ]
     },

@@ -7,9 +7,9 @@ public class CostFunctionForOutputLayerHasOneNeuron {
     /**
      * @param lossTensor <b>(m x 1 x 1 dim) tensor. 
      *      (For example : sigmoid, linear or ReLU activation functions)</b>
-     * @return <b>J : 0 dimension ((1,1,1)-scalar) tensor</b>
+     * @return <b>J</b>
      */
-    public static final INDArray calculateCost(INDArray lossTensor) {
-        return lossTensor.mean(1, 1, 1);
+    public static final float calculateCost(INDArray lossTensor) {
+        return lossTensor.meanNumber().floatValue();
     }
 }

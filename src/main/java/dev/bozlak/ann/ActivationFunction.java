@@ -12,9 +12,9 @@ public interface ActivationFunction extends Function<INDArray, INDArray> {
 
     /**
      * n_i = layer_neuron_count <br>
-     * m = sample_count <br>
-     * @param zTensor Should <b>(m x n_i x 1) dim tensor</b>. 
-     * @return <b>(m x n_i x 1) dim tensor. COPY (NOT IN-PLACE) operation.</b>
+     * 
+     * @param zTensor Should <b>(1 x n_i x 1) dim tensor</b>. 
+     * @return <b>(1 x n_i x 1) dim tensor. COPY (NOT IN-PLACE) operation.</b>
      */
     INDArray dg_dz(INDArray zTensor);
 

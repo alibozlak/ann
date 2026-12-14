@@ -48,7 +48,7 @@ public interface Layer extends Function<INDArray, INDArray> {
     /**
      * n_{i-1} = previous_layer_neuron_count <br>
      * @param layerInputTensor Should be <b>(m x n_{i-1} x 1) tensor</b>
-     * @return <b>(m x 1 x n_{i-1} dimension tensor)</b>
+     * @return <b>(1 x 1 x n_{i-1} dimension tensor)</b>
      */
     INDArray dZ_dW(INDArray layerInputTensor);
 
