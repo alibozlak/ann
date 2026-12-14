@@ -131,6 +131,7 @@ public class ANNImpl implements ANN {
                 // DLoss(zLast) ready.
                 // Sample by sample DzLast(W_i) and DzLast(B_i) : 
                     for (int sampleIndex = 0; sampleIndex < m; sampleIndex++){
+                        //         (1 x 1)         (If output Layer has 1 neuron.)
                         INDArray sampleIndex_DzLast = dLoss_dzLast_1_nLast_1_tensorArray[sampleIndex];
 
                         INDArray lastLayerInputTensor = featureMatrix.getColumn(sampleIndex)
@@ -140,16 +141,22 @@ public class ANNImpl implements ANN {
                             lastLayerInputTensor = this.getLayers()[this.layerCount-2].getActivationFunction()
                                 .apply(zTensorSampleIndexSecondLast);
                         }
-                        newWeightTensors[this.layerCount-1] = newWeightTensors[this.layerCount-1].addi(
-                            sampleIndex_DzLast.mul( lastLayerInputTensor )  
+                        // <---------------->
+                        newWeightTensors[this.layerCount-1].addi(
+                            sampleIndex_DzLast.mul(                   // (1 x n_{l-1})
+                                this.getLayers()[this.layerCount-1].dZ_dW(lastLayerInputTensor)
+                            )  // ----> (1 x n_{l-1}) (last layer weight matrix size)
                         );
-                        newBiasTensors[this.layerCount-1]   = newBiasTensors[this.layerCount-1].addi(
-                            sampleIndex_DzLast.dup()
+                        newBiasTensors[this.layerCount-1].addi(
+                            sampleIndex_DzLast.dup() // ---> (1 x 1) (last layer bias matrix size)
                         );
                         
                         if (this.layerCount > 1){
+                            // Initial :                   
+                            //      (1 x n_{l-1})         (1 x 1)
+                            //  (n_{l-1} x n_{l-2})        
                             INDArray aOutputTensor =  sampleIndex_DzLast.mul(
-                                this.getLayers()[this.layerCount-1].getWeightTensor()
+                                this.getLayers()[this.layerCount-1].getWeightTensor() // (1 x n_{l-1}) 
                             );
                             for (int layerIndexInverse = this.layerCount-2; layerIndexInverse > -1; layerIndexInverse--){
                                 ActivationFunction activationFunctionLayerInverse = 
@@ -165,18 +172,41 @@ public class ANNImpl implements ANN {
                                     layerIndexInverseLayerInputTensor = this.getLayers()[layerIndexInverse-1].getActivationFunction()
                                         .apply(zTensorSampleIndexLayerIndexInverseBefore);
                                 }
-                                INDArray matrixMul = aOutputTensor.mmul(dgLayerIndexInverse_dz);
-                                newWeightTensors[layerIndexInverse] = newWeightTensors[layerIndexInverse].addi(
-                                    matrixMul.mul(
-                                        this.getLayers()[layerIndexInverse].dZ_dW(layerIndexInverseLayerInputTensor)
-                                    )
+                                // Initial :
+                                //         (n_{l-1} x 1)             (1 x n_{l-1})-->(n_{l-1} x 1)
+                                //         (n_{l-2} x n_{l-1})     (n_{l-1} x n_{l-2})->(n_{l-2} x n_{l-1}) 
+                                INDArray dLoss_dzLayerInverseIndex = aOutputTensor.permute(0, 2, 1)
+                                    .mul(dgLayerIndexInverse_dz /* (n_{l-1} x 1) */);
+                                //                                 (n_{l-2} x 1)    
+
+                                newWeightTensors[layerIndexInverse].addi(
+                                    //     (n_{l-1} x 1)   
+                                    // (n_{l-2} x n_{l-1})
+                                    dLoss_dzLayerInverseIndex.mul(
+                                        this.getLayers()[layerIndexInverse].dZ_dW(layerIndexInverseLayerInputTensor)// (1 x n_{l-2})
+                                        //                                                                             (1 x n_{l-3})            
+                                    )   // (n_{l-1} x n_{l-2}) 
+                                    //     (n_{l-2} x n_{l-3})
                                 );
-                                newBiasTensors[layerIndexInverse] = newBiasTensors[layerIndexInverse].addi(
-                                    matrixMul
+                                newBiasTensors[layerIndexInverse].addi(
+                                    dLoss_dzLayerInverseIndex  // (n_{l-1} x 1)  
+                                    //                          (n_{l-2} x n_{l-1})
                                 );
 
-                                aOutputTensor = matrixMul.mul(
-                                    this.getLayers()[layerIndexInverse].getWeightTensor()
+                             // Second :
+                             //(n_{l-1} x n_{l-2})        (n_{l-1} x 1)  
+                             //    ERROR              (n_{l-2} x n_{l-1}) <--- required TRANSPOSE and MATMUL
+                                // aOutputTensor = dLoss_dzLayerInverseIndex.mul(
+                                //     this.getLayers()[layerIndexInverse].getWeightTensor()  // (n_{l-1} x n_{l-2})
+                                //     //                                                        (n_{l-2} x n_{l-3})
+                                // );
+
+                             // Second :
+                             //(n_{l-1} x n_{l-2})       
+                             //(n_{l-1} x n_{l-3})                     
+                                aOutputTensor = Nd4j.matmul(
+                                    dLoss_dzLayerInverseIndex.permute(0, 2, 1), // (n_{l-1} x n_{l-2})
+                                    this.getLayers()[layerIndexInverse].getWeightTensor()     // (n_{l-2} x n_{l-3})
                                 );
                             }
                         }
