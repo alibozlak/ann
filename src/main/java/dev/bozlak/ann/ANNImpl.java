@@ -54,7 +54,7 @@ public class ANNImpl implements ANN {
 
     /** 
      * @param learningRate float 
-     * @param trainingStepCount int
+     * @param loopCount int
      * @param lossFunction dev.bozlak.ann.LossFunction
      * @param featureMatrix INDArray - Should be <b>(feature_count x sample_size) dimension matrix (2D tensor).</b>
      * @param labelRowMatrix INDArry - Should be <b>(1 x sample_size) dimension matrix (2D tensor)</b>
@@ -119,7 +119,7 @@ public class ANNImpl implements ANN {
                         INDArray dgLast_dzLast = outputLayerActivationFunc.dg_dz(
                             this.convertFromZ_1_nLast_1_TensorArray_to_Z_m_nLast_1(allZtensors[this.layerCount-1])
                         );
-                        dLoss_dzLast_3dTensor = dLoss_dyHat_tensor.mmul(dgLast_dzLast);
+                        dLoss_dzLast_3dTensor = dLoss_dyHat_tensor.mul(dgLast_dzLast);
                 }
 
                 INDArray[] dLoss_dzLast_1_nLast_1_tensorArray = this.convertFromZ_m_nLast_1_TensorToZ_1_nLast_1_mCount_Tensors(
@@ -140,8 +140,8 @@ public class ANNImpl implements ANN {
                             INDArray zTensorSampleIndexSecondLast = allZtensors[this.layerCount-2][sampleIndex];
                             lastLayerInputTensor = this.getLayers()[this.layerCount-2].getActivationFunction()
                                 .apply(zTensorSampleIndexSecondLast);
-                        }
-                        // <---------------->
+                        } 
+
                         newWeightTensors[this.layerCount-1].addi(
                             sampleIndex_DzLast.mul(                   // (1 x n_{l-1})
                                 this.getLayers()[this.layerCount-1].dZ_dW(lastLayerInputTensor)
@@ -203,11 +203,12 @@ public class ANNImpl implements ANN {
 
                              // Second :
                              //(n_{l-1} x n_{l-2})       
-                             //(n_{l-1} x n_{l-3})                     
-                                aOutputTensor = Nd4j.matmul(
-                                    dLoss_dzLayerInverseIndex.permute(0, 2, 1), // (n_{l-1} x n_{l-2})
-                                    this.getLayers()[layerIndexInverse].getWeightTensor()     // (n_{l-2} x n_{l-3})
-                                );
+                             //(n_{l-1} x n_{l-3}) 
+                                if (layerIndexInverse > 0)                    
+                                    aOutputTensor = Nd4j.matmul(
+                                        dLoss_dzLayerInverseIndex.permute(0, 2, 1), // (n_{l-1} x n_{l-2})
+                                        this.getLayers()[layerIndexInverse].getWeightTensor()     // (n_{l-2} x n_{l-3})
+                                    );
                             }
                         }
                     }
@@ -229,6 +230,15 @@ public class ANNImpl implements ANN {
                     );
                 }
             // *********************************
+
+            if (loopIndex % 100 == 0){
+                nnPrediction3dTensor = this.applyResult3dTensor(featureMatrix);
+                INDArray lossTensor = lossFunction.calculteLoss(nnPrediction3dTensor, label3dTensor);
+                float cost = CostFunctionForOutputLayerHasOneNeuron.calculateCost(lossTensor);
+                System.out.printf("loopIndex = %d, cost = %f\n", 
+                    loopIndex+1, cost
+                );
+            }
         }
 
         return this;
