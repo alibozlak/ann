@@ -12,17 +12,18 @@ public interface ActivationFunction extends Function<INDArray, INDArray> {
 
     /**
      * n_i = layer_neuron_count <br>
-     * @param zColumnMatrix Should <b>single sample (n_i x 1)</b> column matrix 
-     * @return <b>(n_i x 1)</b> column matrix. <b>COPY (NOT IN-PLACE) operation.</b>
+     * 
+     * @param zTensor Should <b>(1 x n_i x 1) dim tensor</b>. 
+     * @return <b>(1 x n_i x 1) dim tensor. COPY (NOT IN-PLACE) operation.</b>
      */
-    INDArray dg_dz(INDArray zColumnMatrix);
+    INDArray dg_dz(INDArray zTensor);
 
-    // /**
-    //  * n_i = layer_neuron_count <br>
-    //  * @param zColumnMatrix Should <b>single sample (n_i x 1)</b> column matrix 
-    //  * @return <b>(n_i x 1)</b> column matrix. <b>IN-PLACE operation.</b>
-    //  */
-    // INDArray vectorized_dg_dz_inplace(INDArray zColumnMatrix);
-
+    /**
+     * m = sample_count <br>
+     * n_i = layer_neuron_count <br>
+     * @param zMatrix Should <b>(n_i x m) dim matrix (2D tensor)</b>. 
+     * @return <b>(n_i x m) dim matrix (2D tensor) .</b>
+     */
+    INDArray applyWith2DTensor(INDArray zMatrix);
     
 }

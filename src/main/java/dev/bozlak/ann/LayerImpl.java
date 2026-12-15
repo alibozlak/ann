@@ -1,56 +1,60 @@
 package dev.bozlak.ann;
 
 import org.nd4j.linalg.api.ndarray.INDArray;
+import org.nd4j.linalg.factory.Nd4j;
 
-public class LayerImpl implements Layer {
+public final class LayerImpl implements Layer {
 
-    private INDArray weightMatrix;
-    private INDArray biasMatrix;
+    private INDArray weightTensor;
+    private INDArray biasTensor;
     private ActivationFunction activationFunction;
 
-    public LayerImpl(INDArray initialWeightMatrix, INDArray initialBiasMatrix, ActivationFunction activationFunction) {
-        this.validateWeightMatrixAndBiasMatrixRowCountEqual(initialWeightMatrix, initialBiasMatrix);
-        this.validateBiasMatrixHasOneColumn(initialBiasMatrix);
-        
-        this.weightMatrix = initialWeightMatrix;
-        this.biasMatrix = initialBiasMatrix;
-        this.activationFunction = activationFunction;
+    public LayerImpl(
+        INDArray initialWeightTensor, 
+        INDArray initialBiasTensor, 
+        ActivationFunction activationFunction
+    ) {
+        this.updateWeightTensor(initialWeightTensor);
+        this.updateBiasTensor(initialBiasTensor);
+        this.updateActivationFunction(activationFunction);
+    }
+
+    /**
+     * <b>m = sample_size </b><br>
+     * <b>n_i = this_layer_neuron_count </b><br>
+     * <b>n_{i-1} = previous_layer_neuron_count </b><br>
+     * 
+     * @param aInputTensor <b>(1 x n_{i-1} x 1) dim tensor.</b>
+     * @return <b>(1 x n_i x 1) dim tensor.</b>
+     */
+    @Override
+    public INDArray apply(INDArray aInputTensor) {
+        INDArray zTensor = Nd4j.matmul(this.weightTensor, aInputTensor).addi(this.biasTensor);
+        return this.activationFunction.apply(zTensor);
     }
 
     @Override
-    public INDArray getWeightMatrix() {
-        return this.weightMatrix;
+    public INDArray getWeightTensor() {
+        return this.weightTensor;
     }
 
     @Override
-    public INDArray getBiasMatrix() {
-        return this.biasMatrix;
+    public INDArray getBiasTensor() {
+        return this.biasTensor;
     }
 
     @Override
-    public void updateWeightMatrix(INDArray newWeightMatrix) {
-        if (this.weightMatrix.rows() != newWeightMatrix.rows())
-            throw new RuntimeException("New and previous weight matrix row size mismatch !!");
-        if (this.weightMatrix.columns() != newWeightMatrix.columns())
-            throw new RuntimeException("New and previous weight matrix column size mismatch !!");
-        
-        this.weightMatrix = newWeightMatrix;
-    }
-    
-    @Override
-    public void updateBiasMatrix(INDArray newBiasMatrix) {
-        if (this.biasMatrix.rows() != newBiasMatrix.rows())
-            throw new RuntimeException("New and previous bias matrix row size mismatch !!");
-        this.validateBiasMatrixHasOneColumn(newBiasMatrix);
+    public void updateWeightTensor(INDArray newWeightTensor) {
+        // ToDO : Validations ..
 
-        this.biasMatrix = newBiasMatrix;
-
+        this.weightTensor = newWeightTensor;
     }
 
     @Override
-    public INDArray apply(INDArray layerInputMatrix) {
-        INDArray zMatrix = AffinTransformer.apply(layerInputMatrix, this); 
-        return this.activationFunction.apply(zMatrix);  
+    public void updateBiasTensor(INDArray newBiasTensor) {
+        // ToDo : Validations ..
+
+        this.biasTensor = newBiasTensor;
     }
 
     @Override
@@ -64,42 +68,45 @@ public class LayerImpl implements Layer {
     }
 
     @Override
-    public INDArray dLayerOutput_dz_columnMatrix(INDArray layerInputColumnMatrix) {
-        INDArray zColumnMatrix = AffinTransformer.apply(layerInputColumnMatrix, this);
-        return this.activationFunction.dg_dz(zColumnMatrix);
-    }
+    public INDArray[] getZ_3dTensor(INDArray zMatrix) {
+        int neuronCount = zMatrix.rows();
+        int sampleCount = zMatrix.columns();
 
-    @Override
-    public INDArray dLayerOutputColumnMatrix_dLayerInputColumnMatrix(INDArray layerInputColumnMatrix) {
-        INDArray dLayerOutputMatrixDzColumnMatrix = this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
-        return dLayerOutputMatrixDzColumnMatrix.mul(this.weightMatrix);    // <--- Broadcasting and Elementwise multiplication.
-    }
-
-    @Override
-    public INDArray dLayerOutputColumnMatrix_dW_matrix(INDArray layerInputColumnMatrix) {
-        INDArray dLayerOutputMatrixDzColumnMatrix = this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
-        return dLayerOutputMatrixDzColumnMatrix.mul( layerInputColumnMatrix.transpose() );
-    }
-
-    @Override
-    public INDArray dLayerOutputColumnMatrix_dB_matrix(INDArray layerInputColumnMatrix) {
-        return this.dLayerOutput_dz_columnMatrix(layerInputColumnMatrix);
-    }
-
-    private void validateWeightMatrixAndBiasMatrixRowCountEqual(INDArray weightMatrix, INDArray biasMatrix){
-        if (weightMatrix.rows() != biasMatrix.rows())
-            throw new RuntimeException("Parameter matrices row counts mismath !!");
-    }
-
-    private void validateBiasMatrixHasOneColumn(INDArray biasMatrix) {
-        if (biasMatrix.columns() != 1)
-            throw new RuntimeException("New bias matrix column size should be 1 !!");
-    }
-
-    public static final class AffinTransformer  {
-        
-        public static INDArray apply(INDArray layerInputMatrix, Layer layer) {
-            return layer.getWeightMatrix().mmul(layerInputMatrix).addi( layer.getBiasMatrix() );
+        INDArray[] zTensors = new INDArray[sampleCount];
+        for (int i = 0; i < sampleCount; i++) {
+            zTensors[i] = zMatrix
+                .getColumn(i)                        
+                .dup('c')                            
+                .reshape('c', 1, neuronCount, 1);    // (1 x n_i x 1)
         }
+        return zTensors;
+
+        // return zMatrix
+        //     .transpose()                                 
+        //     .dup('c')                                     
+        //     .reshape('c', sampleCount, neuronCount, 1);
+    }
+
+    @Override
+    public INDArray dZ_dW(INDArray layerInputTensor) {
+        return layerInputTensor.permute(0, 2, 1);
+    }
+
+    @Override
+    public INDArray dZ_dLayerInput() {
+        return this.weightTensor;
+    }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray aInputMatrix) {
+        INDArray zMatrix = this.getZmatrix2dTensor(aInputMatrix);
+        return this.activationFunction.applyWith2DTensor(zMatrix);
+    }
+
+    @Override 
+    public INDArray getZmatrix2dTensor(INDArray aInputMatrix){
+        INDArray weightMatrix2dTensor = this.weightTensor.slice(0).dup(); 
+        INDArray biasMatrix2dTensor = this.biasTensor.slice(0).dup();
+        return weightMatrix2dTensor.mmul(aInputMatrix).addi(biasMatrix2dTensor);
     }
 }

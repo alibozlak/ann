@@ -5,19 +5,21 @@ import org.nd4j.linalg.ops.transforms.Transforms;
 
 public class TanhImpl implements Tanh {
 
-    private static final Tanh INSTANCE = new TanhImpl();
+    private static Tanh INSTANCE;
 
     private TanhImpl() {
     }
 
     public static final Tanh getInstance() {
+        if (INSTANCE == null)
+            INSTANCE = new TanhImpl();
         return INSTANCE;
     }
 
     @Override
-    public INDArray dg_dz(INDArray zCoolumnMatrix) {
-        INDArray tanhOutputMatrix = this.apply(zCoolumnMatrix);
-        return this.dLayerOutput_dz_with_outputMatrix(tanhOutputMatrix);
+    public INDArray dg_dz(INDArray zTensor) {
+        INDArray tanhOutputTensor = this.apply(zTensor);
+        return this.dLayerOutput_dz(tanhOutputTensor);
     }
 
     @Override
@@ -26,7 +28,7 @@ public class TanhImpl implements Tanh {
     }
 
     @Override
-    public INDArray apply(INDArray zMatrix) {
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
         INDArray upE = zMatrix.mul(2); 
         Transforms.exp(upE, false); 
         upE.addi(-1); 
@@ -40,11 +42,24 @@ public class TanhImpl implements Tanh {
     }
 
     @Override
-    public INDArray dLayerOutput_dz_with_outputMatrix(INDArray layerOutputMatrix) {
-        INDArray tanhOutputSquareMatrix = Transforms.pow(layerOutputMatrix, 2, true);
-        tanhOutputSquareMatrix.muli(-1).addi(1);
+    public INDArray apply(INDArray zTensor) {
+        INDArray upE = zTensor.mul(2); 
+        Transforms.exp(upE, false); 
+        upE.addi(-1); 
 
-        return tanhOutputSquareMatrix;
+        INDArray downE = zTensor.mul(2);
+        Transforms.exp(downE, false);
+        downE.addi(1);
+
+        upE.divi(downE);
+        return upE;
+    }
+
+    public INDArray dLayerOutput_dz(INDArray layerOutputTensor) {
+        INDArray tanhOutputSquareTensor = Transforms.pow(layerOutputTensor, 2, true);
+        tanhOutputSquareTensor.muli(-1).addi(1);
+
+        return tanhOutputSquareTensor;
     }
 
     @Override

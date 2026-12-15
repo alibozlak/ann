@@ -5,27 +5,29 @@ import org.nd4j.linalg.ops.transforms.Transforms;
 
 public class SigmoidFunctionImpl implements SigmoidFunction {
 
-    private static final SigmoidFunction INSTANCE = new SigmoidFunctionImpl();
+    private static SigmoidFunction INSTANCE;
 
     private SigmoidFunctionImpl(){}
 
     public static SigmoidFunction getInstance(){
+        if (INSTANCE == null)
+            INSTANCE = new SigmoidFunctionImpl();
         return INSTANCE;
     }
 
     @Override
-    public INDArray apply(INDArray zMatrix) {
-        INDArray minusZMatrix = zMatrix.mul(-1);
-        Transforms.exp(minusZMatrix, false);
-        minusZMatrix.addi(1).rdivi(1);
+    public INDArray apply(INDArray zTensor) {
+        INDArray minusZTensor = zTensor.mul(-1);
+        Transforms.exp(minusZTensor, false);
+        minusZTensor.addi(1).rdivi(1);
 
-        return minusZMatrix;
+        return minusZTensor;
     }
 
     @Override
-    public INDArray dg_dz(INDArray zColumnMatrix) {
-        INDArray sigmoidOutputMatrix = this.apply(zColumnMatrix);
-        return this.dLayerOutput_dz_with_outputMatrix(sigmoidOutputMatrix);
+    public INDArray dg_dz(INDArray zTensor) {
+        INDArray sigmoidOutputTensor = this.apply(zTensor);
+        return this.dLayerOutput_dz(sigmoidOutputTensor);
     }
 
     @Override
@@ -33,16 +35,24 @@ public class SigmoidFunctionImpl implements SigmoidFunction {
         return "Sigmoid";
     }
 
-    @Override
-    public INDArray dLayerOutput_dz_with_outputMatrix(INDArray layerOutputMatrix) {
-        INDArray oneMinusOutputMatrix = layerOutputMatrix.mul(-1).addi(1);
-        oneMinusOutputMatrix.muli(layerOutputMatrix);
+    public INDArray dLayerOutput_dz(INDArray layerOutputTensor) {
+        INDArray oneMinusOutputTensor = layerOutputTensor.mul(-1).addi(1);
+        oneMinusOutputTensor.muli(layerOutputTensor);
         
-        return oneMinusOutputMatrix;
+        return oneMinusOutputTensor;
     }
 
     @Override
     public ActivationFunction getEnumActivationFunction() {
         return ActivationFunction.SIGMOID;
+    }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        INDArray minusZMatrix2dTensor = zMatrix.mul(-1);
+        Transforms.exp(minusZMatrix2dTensor, false);
+        minusZMatrix2dTensor.addi(1).rdivi(1);
+
+        return minusZMatrix2dTensor;
     }
 }

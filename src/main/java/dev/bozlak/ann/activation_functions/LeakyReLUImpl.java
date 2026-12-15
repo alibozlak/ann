@@ -20,11 +20,11 @@ public class LeakyReLUImpl implements LeakyReLU {
     }
 
     @Override
-    public INDArray dg_dz(INDArray zColumnMatrix) {
-        INDArray reluMatrix = zColumnMatrix.gte(0.0f).castTo(zColumnMatrix.dataType());
-        reluMatrix.muli(1.0f - this.epsilon).addi(this.epsilon);
+    public INDArray dg_dz(INDArray zTensor) {
+        INDArray reluTensor = zTensor.gte(0.0f).castTo(zTensor.dataType());
+        reluTensor.muli(1.0f - this.epsilon).addi(this.epsilon);
 
-        return reluMatrix;
+        return reluTensor;
     }
 
     @Override
@@ -32,12 +32,16 @@ public class LeakyReLUImpl implements LeakyReLU {
         return "Leaky ReLU";
     }
 
+    /**  
+     * @param zTensor (m x n_i x 1) dim tensor
+     * @return (m x n_i x 1) dim tensor
+     */
     @Override
-    public INDArray apply(INDArray zMatrix) {
-        INDArray leakyMatrix = zMatrix.mul(this.epsilon);
-        Transforms.max(leakyMatrix, zMatrix, false);
+    public INDArray apply(INDArray zTensor) {
+        INDArray leakyTensor = zTensor.mul(this.epsilon);
+        Transforms.max(leakyTensor, zTensor, false);
 
-        return leakyMatrix;
+        return leakyTensor;
     }
 
     @Override
@@ -54,5 +58,13 @@ public class LeakyReLUImpl implements LeakyReLU {
     @Override
     public ActivationFunction getEnumActivationFunction() {
         return ActivationFunction.LEAKY_RELU;
+    }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
+        INDArray leakyTensor = zMatrix.mul(this.epsilon);
+        Transforms.max(leakyTensor, zMatrix, false);
+
+        return leakyTensor;
     }
 }

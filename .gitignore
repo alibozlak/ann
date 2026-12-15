@@ -37,3 +37,18 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Notebooks ###
+  # IJNB's : 
+notebooks/ijnb/
+  # Extras :
+notebooks/extras/
+
+  # Notebook Util classes ###
+src/main/java/dev/bozlak/ann/for_notebook_utils/
+
+### Project Notes ###
+ann_project_notes.md
+
+### Datasets ###
+src/main/resources/datasets/

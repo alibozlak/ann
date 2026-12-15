@@ -5,9 +5,15 @@ import org.nd4j.linalg.factory.Nd4j;
 
 public class IdentityImpl implements IdentityFunction {
 
-    public static final IdentityFunction INSTANCE = new IdentityImpl();
+    private static IdentityImpl INSTANCE;
 
     private IdentityImpl(){}
+
+    public static final IdentityImpl getInstance() {
+        if (INSTANCE == null)
+            INSTANCE = new IdentityImpl();
+        return INSTANCE;
+    }
 
     @Override
     public String getName() {
@@ -20,12 +26,17 @@ public class IdentityImpl implements IdentityFunction {
     }
 
     @Override
-    public INDArray dg_dz(INDArray zColumnMatrix) {
-        return Nd4j.onesLike(zColumnMatrix);
+    public INDArray dg_dz(INDArray zTensor) {
+        return Nd4j.onesLike(zTensor);
     }
 
     @Override
-    public INDArray apply(INDArray zMatrix) {
+    public INDArray apply(INDArray zTensor) {
+        return zTensor;
+    }
+
+    @Override
+    public INDArray applyWith2DTensor(INDArray zMatrix) {
         return zMatrix;
     }
 }
