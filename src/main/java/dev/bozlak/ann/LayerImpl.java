@@ -87,6 +87,11 @@ public final class LayerImpl implements Layer {
         //     .reshape('c', sampleCount, neuronCount, 1);
     }
 
+    /**
+     * n_{i-1} = previous_layer_neuron_count <br>
+     * @param layerInputTensor Should be <b>(1 x n_{i-1} x 1) tensor</b>
+     * @return <b>(1 x 1 x n_{i-1} dimension tensor)</b>
+     */
     @Override
     public INDArray dZ_dW(INDArray layerInputTensor) {
         return layerInputTensor.permute(0, 2, 1);

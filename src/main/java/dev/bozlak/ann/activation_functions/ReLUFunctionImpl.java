@@ -15,6 +15,12 @@ public class ReLUFunctionImpl implements ReLUFunction {
         return INSTANCE;
     }
 
+    /**
+     * n_i = layer_neuron_count <br>
+     * 
+     * @param zTensor Should <b>(1 x n_i x 1) dim tensor</b>. 
+     * @return <b>(1 x n_i x 1) dim tensor. COPY (NOT IN-PLACE) operation.</b>
+     */
     @Override
     public INDArray dg_dz(INDArray zTensor) {
         return zTensor.gte(0.0f).castTo(zTensor.dataType());

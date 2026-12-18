@@ -25,6 +25,12 @@ public class IdentityImpl implements IdentityFunction {
         return ActivationFunction.IDENTITY;
     }
 
+    /**
+     * n_i = layer_neuron_count <br>
+     * 
+     * @param zTensor Should <b>(1 x n_i x 1) dim tensor</b>. 
+     * @return <b>(1 x n_i x 1) dim tensor. COPY (NOT IN-PLACE) operation.</b>
+     */
     @Override
     public INDArray dg_dz(INDArray zTensor) {
         return Nd4j.onesLike(zTensor);
